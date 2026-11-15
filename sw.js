@@ -6,8 +6,8 @@
 // 会一直显示「正在安装」永不完成（WebAPK 安装要经 SW 拉 start_url/图标）。
 // 现在每个请求最多等 NETWORK_TIMEOUT 毫秒，超时立即回退缓存（没缓存则快速
 // 失败），SW 最迟约 10 秒内必然激活，安装/加载都不再无限挂起。
-const CACHE = 'mochi-mwhzf5rf';
-const BUILD_INFO = '部署于 2026-11-15 23:21';
+const CACHE = 'mochi-mwi1q6qk';
+const BUILD_INFO = '部署于 2026-11-16 00:25';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 // v3.10.x：网络优先超时从 8000 → 3500ms。GitHub Pages 国内访问经常 >8s，
 // 原 8s 超时导致手机端 fetch 频繁超时 → 回退 SW 缓存旧 index.html → 用户永远
@@ -65,6 +65,66 @@ function isIndexUrl(url) {
 }
 function isCompleteHtml(text) {
   return typeof text === 'string' && HTML_EOF_STAMPED.test(text.slice(-300));
+}
+
+// v3.66.x #297（弱网白屏收口）：线上首页实测 Content-Length 6651311 且响应头无任何
+// Content-Encoding、Cache-Control: private,no-store（两个都是平台侧下发，本地改不了），
+// 移动网络 3~10KB/s 下等于几分钟纯白。任何一次缓存落空（首次/被清/浏览器清缓存）都会
+// 回到这条路。下面这个占位页约 1.5KB，网络慢到 3.5s 拿不到首页时先顶上：品牌底色 +
+// 「正在加载」，后台继续拉完整页写入 canonical 缓存，写好即 postMessage BOOT_READY
+// 让占位页 reload —— 这一次 reload 必然命中缓存秒开。占位页本身不进缓存。
+function bootPage() {
+  const css = 'html{background:#fdf0f2}html[data-theme="dark"]{background:#141414}' +
+    'body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;' +
+    'text-align:center;color:#b98d97;font:14px/1.9 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}' +
+    'html[data-theme="dark"] body{color:#c0a2aa}' +
+    '.k{width:44px;height:44px;border-radius:14px;background:#f7d9e0;color:#d4677f;display:flex;' +
+    'align-items:center;justify-content:center;font-size:18px;margin-bottom:16px}' +
+    'html[data-theme="dark"] .k{background:#2a2225;color:#e08a9c}' +
+    '.t{font-size:15px;letter-spacing:.05em}.s{font-size:12px;margin-top:10px;color:#cbb0b7}' +
+    'html[data-theme="dark"] .s{color:#9d858b}';
+  const js = "(function(){" +
+    "try{var tm=localStorage.getItem('xy-home-v2:theme-mode');" +
+    "if(tm==='dark'||(tm!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))" +
+    "document.documentElement.setAttribute('data-theme','dark');}catch(e){}" +
+    "var h=document.getElementById('bh-s');var done=false;" +
+    "function go(){if(done)return;done=true;" +
+    "try{var n=parseInt(sessionStorage.getItem('mochi-boot-n')||'0',10);" +
+    "if(n>=3){if(h)h.textContent='网络仍不稳定，请稍后点下面重试';return;}" +
+    "sessionStorage.setItem('mochi-boot-n',''+(n+1));}catch(e){}" +
+    "location.reload();}" +
+    "try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){" +
+    "if(e.data&&e.data.type==='BOOT_READY')go();});}catch(e2){}" +
+    "setTimeout(function(){if(h)h.textContent='网络较慢，仍在后台下载，下好后会自动进入';},25000);" +
+    "})()";
+  const html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+    '<meta name="theme-color" content="#e9e9e9"><title>正在加载 · love lucky</title>' +
+    '<style>' + css + '</style></head><body>' +
+    '<div class="k">&#9829;</div><div class="t">正在加载 love lucky…</div>' +
+    '<div class="s" id="bh-s">网络较慢，首次打开需要多等一会儿</div>' +
+    '<div class="s"><a href="" style="color:inherit">点此重试</a></div>' +
+    '<script>' + js + '<' + '/script></body></html>';
+  return new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+// v3.66.x #297：后台拉完整 index 并写 canonical 缓存，成功后向所有窗口广播 BOOT_READY
+// （占位页收到即 reload，这一次命中缓存秒开）。#134 铁律照旧：截断体不进缓存。
+function fetchAndStore(c, req) {
+  return (async () => {
+    const res = await fetch(req).catch(() => null);
+    if (!(res && res.ok)) return 'fail';
+    const t = await res.clone().text().catch(() => '');
+    if (!isCompleteHtml(t)) return 'truncated';
+    const cc = c || (await caches.open(CACHE));
+    await cc.put('./index.html', res.clone()).catch(() => {});
+    const cls = await self.clients.matchAll({ type: 'window' }).catch(() => []);
+    (cls || []).forEach((cl) => { try { cl.postMessage({ type: 'BOOT_READY' }); } catch (x) {} });
+    return 'fresh';
+  })().catch(() => 'fail');
 }
 
 self.addEventListener('install', (e) => {
@@ -236,6 +296,41 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(Promise.resolve(new Response('', { status: 404, statusText: 'media token (not a network resource)' })));
     return;
   }
+  // v3.66.x #297（弱网白屏收口）：导航请求不再「先等网络再回退」。线上首页 6.65MB、
+  // 平台下发 Cache-Control: private,no-store 且无 Content-Encoding（本地改不了），
+  // 弱网下的真实形态是「响应头几秒就到了、正文要几分钟」，原链路只等响应头 →
+  // 正文下载期间浏览器一直白屏，这就是用户反馈的「联网进链接白页、进不去」。
+  // 现在的分支：缓存里有完整 index → 立即返回（秒开，与原「缓存优先」一致），
+  // 同时后台静默刷新；缓存不可用 → 立即返回约 1.5KB 占位页，后台拉完整页写缓存，
+  // 写好广播 BOOT_READY，占位页 reload 后必然命中缓存。这里 waitUntil 传的是
+  // 「判定结束后才拿到的下载 promise」，所以缓存命中时不会重复下载（不额外耗流量）。
+  if (req.mode === 'navigate') {
+    let dl = Promise.resolve('skip');
+    const judge = (async () => {
+      const c = await caches.open(CACHE).catch(() => null);
+      let hit = null;
+      if (c) {
+        hit = await c.match('./index.html').catch(() => null);
+        if (!hit) hit = await caches.match(req).catch(() => null);
+      }
+      if (hit) {
+        const ct = String((hit.headers && hit.headers.get('content-type')) || 'text/html');
+        if (!/text\/html/i.test(ct)) hit = null;      // #143：PNG 污染条目当未命中
+        else {
+          const t = await hit.clone().text().catch(() => '');
+          if (!isCompleteHtml(t)) {                     // #134：残缺体丢弃，重新拉
+            await c.delete('./index.html').catch(() => {});
+            hit = null;
+          }
+        }
+      }
+      dl = fetchAndStore(c, req);                       // 命中=静默刷新；未命中=补齐缓存
+      return hit;
+    })().catch(() => null);
+    e.waitUntil(judge.then(() => dl));
+    e.respondWith(judge.then((r) => r || bootPage()));
+    return;
+  }
   // v3.26.x #157：导航请求改「缓存优先 + 后台静默刷新」——standalone 桌面快捷方式每次
   // 启动都是一条导航请求，原「网络优先 3.5s」对 4MB 产物在国内网络必然超时回退缓存：
   // 每次打开先白等 3.5s、预缓存/更新通道全失败 → 「要刷新很多次才能打开甚至打不开」。
@@ -330,6 +425,26 @@ self.addEventListener('fetch', (e) => {
           if (req.mode === 'navigate' && m &&
               !/text\/html/i.test(String((m.headers && m.headers.get('content-type')) || 'text/html'))) m = null;
           if (m) return m;
+          // v3.66.x #297：缓存里没有完整 index 时，原实现再发一次「不带超时」的 fetch
+          // 干等整份响应体（线上 6.65MB 弱网下等于数分钟纯白页）。现改为导航请求先
+          // 返回占位页（bootPage），后台照旧拉完整页写 canonical 缓存，写好发 BOOT_READY
+          // 让占位页 reload；这次 reload 命中缓存，秒开。完整性校验 #134 铁律照旧。
+          if (req.mode === 'navigate') {
+            e.waitUntil(fetch(req).then((res) => {
+              if (!(res && res.ok)) return;
+              return res.clone().text().then((t) => {
+                if (!isCompleteHtml(t)) return;
+                const copy = res.clone();
+                return caches.open(CACHE).then((c) => c.put('./index.html', copy))
+                  .then(() => self.clients.matchAll({ type: 'window' }))
+                  .then((cls) => {
+                    (cls || []).forEach((cl) => { try { cl.postMessage({ type: 'BOOT_READY' }); } catch (x) {} });
+                  })
+                  .catch(() => {});
+              }).catch(() => {});
+            }).catch(() => {}));
+            return bootPage();
+          }
           return fetch(req).then((res) => {
             if (res && res.ok && req.mode === 'navigate') {
               // FIX 2026-09-03 #143：此重试同时接住非导航请求（慢网络下的图标等）。

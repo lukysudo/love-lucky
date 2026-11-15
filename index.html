@@ -26,6 +26,19 @@
 <script>try{var _tm=localStorage.getItem('xy-home-v2:theme-mode');if(_tm==='dark'||(_tm!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');}catch(e){}</script>
 <!-- v3.28.x：页面整体缩放（ui-page-zoom，50–120%）——head 先行应用防闪烁，设置页可调 -->
 <script>try{var _pz=parseInt(localStorage.getItem('ui-page-zoom'),10);if(_pz>=50&&_pz<=120)document.documentElement.style.zoom=(_pz/100).toFixed(2);}catch(e){}</script>
+<!-- v3.66.x #297 弱网首屏兜底：产物 index.html 约 4.8MB，浏览器要解析到大样式块末尾（第 8894 行
+     的 </style>）之后才进 <body> 有画面，弱网下这段等待就是用户说的「联网进链接白页、进不去」。
+     下面这段不到 500 字节的极简样式只在 <head> 阶段生效：① 解析到就上品牌底色（深色档跟随）；
+     ② 给 body 开头那行「正在加载」提示定位。不参与任何业务逻辑，删掉也不影响功能。 -->
+<style>
+html,body{background:#fdf0f2}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#141414}
+#boot-hint{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none;color:#b98d97;font:14px/1.9 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#boot-hint .bh-t{font-size:15px;letter-spacing:.05em}
+#boot-hint .bh-s{font-size:12px;margin-top:10px;color:#cbb0b7}
+html[data-theme="dark"] #boot-hint{color:#c0a2aa}
+html[data-theme="dark"] #boot-hint .bh-s{color:#9d858b}
+</style>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 :root {
@@ -8894,6 +8907,11 @@ animation: ppSpot 1.7s ease-in-out;
 </style>
 </head>
 <body>
+  <!-- v3.66.x #297：弱网下 4.8MB 产物要几十秒到几分钟才解析到开屏，这期间原本是纯白页。
+       这行提示靠上面的极简样式立即上屏；开屏 .splash 的 z-index 是 999，出现后自然盖住它，
+       window.load 完成后移除。就算移除脚本出错，也只是被开屏盖着，没有任何副作用。 -->
+  <div id="boot-hint"><div class="bh-t">正在加载 love lucky…</div><div class="bh-s">网络较慢时，首次打开需要多等一会儿</div></div>
+  <script>window.addEventListener('load',function(){try{sessionStorage.removeItem('mochi-boot-n');}catch(e){}var h=document.getElementById('boot-hint');if(h&&h.parentNode)h.parentNode.removeChild(h);});</script>
   <!-- 开屏加载动画 -->
   <!-- 开屏（love lucky · 简洁温馨版：星星背景 + 粉色品牌卡 + 年龄确认；公告已按需求删除） -->
   <div class="splash" id="splash">
@@ -8913,9 +8931,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1794756063723">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1794759937436">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-15 23:21<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-16 00:25<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -16652,8 +16670,9 @@ return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 } catch (e) { return ''; }
 }
 function _idbFailNotify() {
+if (_idbFailLastErr === 'TIMEOUT') { _idbFailCnt = 0; return; }
 _idbFailCnt++;
-if (_idbFailCnt < 5 || _idbFailAlerted) return;
+if (_idbFailCnt < 8 || _idbFailAlerted) return;
 _idbFailAlerted = true;
 const quota = _idbQuotaHit;
 _idbQuotaHit = false;
@@ -16703,6 +16722,7 @@ if (est > 262144) lim = 4000 + Math.min(26000, Math.ceil(est / 262144) * 2000);
 const t = setTimeout(function () {
 if (done) return; done = true;
 dbPromise = null; // 连接疑似挂起，下次 open 重建
+_idbFailLastErr = 'TIMEOUT';
 resolve(false);
 }, lim);
 try {
@@ -16718,9 +16738,32 @@ return (async () => {
 let ok = await tryOnce();
 if (!ok && !quotaHit) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
 if (!ok && !quotaHit) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
-if (ok) { _idbFailCnt = 0; return true; } // v3.26.x：成功即清零——只对连续失败告警
+if (ok) {
+_idbFailCnt = 0; // v3.26.x：成功即清零——只对连续失败告警
+try { if (window.__mochiIdbRe) window.__mochiIdbRe.delete(String(key || '')); } catch (e4) {}
+return true;
+}
 _idbFailLastKey = String(key || '');
 if (quotaHit) _idbQuotaHit = true;
+if (_idbFailLastErr === 'TIMEOUT') {
+_idbFailCnt = 0;
+try {
+const kk = String(key || '');
+let small = false;
+try {
+small = (typeof value === 'string' && value.length <= 1048576) ||
+(value && typeof value === 'object' && !Array.isArray(value));
+} catch (e5) {}
+const re = window.__mochiIdbRe || (window.__mochiIdbRe = new Map());
+const rr = re.get(kk) || 0;
+if (small && rr < 3 && _pendWrites && !_pendWrites.has(kk)) {
+re.set(kk, rr + 1);
+_pendWrites.set(kk, value);
+if (!_pendTimer) _pendTimer = setTimeout(flushPendingIdbWrites, 3000);
+}
+} catch (e3) {}
+return false;
+}
 _idbFailNotify();
 return false;
 })();
@@ -17005,12 +17048,19 @@ window.mochiFlushIdbWrites = flushPendingIdbWrites;
 try {
 if (typeof document !== 'undefined' && document.addEventListener) {
 document.addEventListener('visibilitychange', function () {
-try { if (document.visibilityState === 'hidden') flushPendingIdbWrites(); } catch (e) {}
+try {
+if (document.visibilityState === 'hidden') flushPendingIdbWrites();
+else setTimeout(flushPendingIdbWrites, 300);
+} catch (e) {}
 });
 }
 if (window.addEventListener) {
 window.addEventListener('pagehide', flushPendingIdbWrites);
 window.addEventListener('beforeunload', flushPendingIdbWrites);
+window.addEventListener('pageshow', flushPendingIdbWrites);
+window.addEventListener('focus', function () {
+try { setTimeout(flushPendingIdbWrites, 300); } catch (e) {}
+});
 }
 } catch (e) {}
 window.xyStore = function (prefix) {
@@ -87613,4 +87663,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mwhzf5rf -->
+<!-- __MOCHI_EOF__ mwi1q6qk -->
