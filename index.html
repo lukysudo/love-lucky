@@ -8913,9 +8913,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1793974849904">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1794756063723">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-06 22:20<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-15 23:21<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -16605,7 +16605,9 @@ return /connection\s+(is\s+)?(closed|lost|closing)|server\s+lost|database\s+conn
 function armFgIdbReset() {
 try {
 if (typeof document === 'undefined' || !document.addEventListener) return;
-if (!((window.mochiDevice || {}).isIOS)) return;
+const isIOS = !!((window.mochiDevice || {}).isIOS);
+const isAndroid = !!((window.mochiDevice || {}).isAndroid);
+if (!isIOS && !isAndroid) return;
 const resetNow = function () {
 try {
 if (!dbPromise) return;
@@ -16613,31 +16615,69 @@ dbPromise = null;
 open().catch(function () {});
 } catch (e) {}
 };
+let _hidAt = 0;
 document.addEventListener('visibilitychange', function () {
-try { if (document.visibilityState === 'visible') resetNow(); } catch (e) {}
+try {
+if (document.visibilityState === 'visible') {
+if (isIOS) { resetNow(); return; }
+if (_hidAt && (Date.now() - _hidAt) > 600000) resetNow();
+} else {
+_hidAt = Date.now();
+}
+} catch (e) {}
 });
-if (window.addEventListener) window.addEventListener('focus', resetNow);
+if (window.addEventListener) window.addEventListener('focus', function () { if (isIOS) resetNow(); });
 } catch (e) {}
 }
 armFgIdbReset();
 let _idbFailCnt = 0;
 let _idbFailAlerted = false;
 let _idbFailLastErr = '';
+let _idbFailLastKey = '';
+let _idbQuotaHit = false;
+function quotaLike(e) {
+try {
+if (!e) return false;
+const n = e.name || '';
+if (n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED') return true;
+if (typeof e.code === 'number' && (e.code === 22 || e.code === 1014)) return true;
+const m = String((e && e.message) || e);
+return /quota|disk\s*space|storage\s*(full|exceed)|not\s*enough\s*space/i.test(m);
+} catch (err) { return false; }
+}
+function todayKey() {
+try {
+const d = new Date();
+return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+} catch (e) { return ''; }
+}
 function _idbFailNotify() {
 _idbFailCnt++;
 if (_idbFailCnt < 5 || _idbFailAlerted) return;
 _idbFailAlerted = true;
-try { console.warn('[mochi] IDB 写入连续失败 ' + _idbFailCnt + ' 次（最后错误: ' + (_idbFailLastErr || '超时/挂起') + '），建议立即导出备份'); } catch (e) {}
+const quota = _idbQuotaHit;
+_idbQuotaHit = false;
+const tail = '（键：' + (_idbFailLastKey || '未知') + '，错误：' + (_idbFailLastErr || '超时/挂起') + '）';
+try { console.warn('[mochi] IDB 写入连续失败 ' + _idbFailCnt + ' 次' + (quota ? '（配额已满）' : '') + tail + '，建议立即导出备份'); } catch (e) {}
+try {
+const dk = 'xy-home-v2:__st-alert-day';
+const seen = localStorage.getItem(dk) || '';
+if (seen === todayKey()) return;
+localStorage.setItem(dk, todayKey());
+} catch (e) {}
 try {
 if (window.openModal) {
 window.openModal('存储异常', '', null, {
 noInput: true,
-staticText: '近期数据多次写入失败，可能因存储空间不足或浏览器限制。\n\n建议立即在设置页导出一份备份，避免数据丢失。'
+staticText: quota
+? '本地存储空间已经写满了，最近的一些改动没能保存下来（不是 bug）。\n\n请按顺序做两件事：\n1. 先在设置页导出一份备份；\n2. 再去「设置 → 查看存储」清理占用最大的一项（通常是聊天记录图片、朋友圈图片或本机音乐），清完会立刻恢复正常。\n\n' + tail
+: '近期数据多次写入失败，可能因存储空间不足或浏览器限制。\n\n建议立即在设置页导出一份备份，避免数据丢失。\n\n' + tail
 });
 }
 } catch (e) {}
 }
 window.idbSet = function (key, value) {
+let quotaHit = false;
 function tryOnce() {
 return open().then(db => new Promise((resolve) => {
 let done = false;
@@ -16669,16 +16709,18 @@ try {
 const tx = db.transaction(STORE, 'readwrite');
 tx.objectStore(STORE).put(value, key);
 tx.oncomplete = () => { if (done) return; done = true; clearTimeout(t); resolve(true); };
-tx.onerror = () => { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (tx.error && tx.error.name) || 'error'; if (connLost(tx.error)) dbPromise = null; resolve(false); };
-tx.onabort = () => { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (tx.error && tx.error.name) || 'abort'; if (connLost(tx.error)) dbPromise = null; resolve(false); };
-} catch (e) { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (e && e.name) || 'error'; if (connLost(e)) dbPromise = null; resolve(false); }
+tx.onerror = () => { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (tx.error && tx.error.name) || 'error'; if (quotaLike(tx.error)) { quotaHit = true; } if (connLost(tx.error)) dbPromise = null; resolve(false); };
+tx.onabort = () => { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (tx.error && tx.error.name) || 'abort'; if (quotaLike(tx.error)) { quotaHit = true; } if (connLost(tx.error)) dbPromise = null; resolve(false); };
+} catch (e) { if (done) return; done = true; clearTimeout(t); _idbFailLastErr = (e && e.name) || 'error'; if (quotaLike(e)) { quotaHit = true; } if (connLost(e)) dbPromise = null; resolve(false); }
 })).catch(() => false);
 }
 return (async () => {
 let ok = await tryOnce();
-if (!ok) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
-if (!ok) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
+if (!ok && !quotaHit) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
+if (!ok && !quotaHit) { await new Promise(r => setTimeout(r, 100)); ok = await tryOnce(); }
 if (ok) { _idbFailCnt = 0; return true; } // v3.26.x：成功即清零——只对连续失败告警
+_idbFailLastKey = String(key || '');
+if (quotaHit) _idbQuotaHit = true;
 _idbFailNotify();
 return false;
 })();
@@ -16932,7 +16974,7 @@ if (s) { const arr = JSON.parse(s); if (Array.isArray(arr)) _lsDirtyKeys = new S
 function lsDirtySave() {
 const arr = _lsDirtyKeys ? Array.from(_lsDirtyKeys) : [];
 try { sessionStorage.setItem(LS_DIRTY_KEY, JSON.stringify(arr)); } catch (e) {}
-try { if (window.idbSet) window.idbSet(LS_DIRTY_KEY, JSON.stringify(arr)); } catch (e) {}
+try { queueIdbWrite(LS_DIRTY_KEY, JSON.stringify(arr)); } catch (e) {}
 }
 function lsDirtyAdd(k) {
 if (!_lsDirtyKeys) _lsDirtyKeys = new Set();
@@ -16942,6 +16984,35 @@ lsDirtySave();
 function lsDirtyDel(k) {
 if (_lsDirtyKeys && _lsDirtyKeys.delete(k)) lsDirtySave();
 }
+const _pendWrites = new Map();
+let _pendTimer = null;
+function flushPendingIdbWrites() {
+if (_pendTimer) { clearTimeout(_pendTimer); _pendTimer = null; }
+if (!_pendWrites.size) return;
+const batch = [];
+_pendWrites.forEach(function (v, k) { batch.push({ k: k, v: v }); });
+_pendWrites.clear();
+for (let i = 0; i < batch.length; i++) {
+try { if (window.idbSet) window.idbSet(batch[i].k, batch[i].v); } catch (e) {}
+}
+}
+function queueIdbWrite(key, value) {
+_pendWrites.set(key, value);
+if (_pendTimer) return;
+_pendTimer = setTimeout(flushPendingIdbWrites, 220);
+}
+window.mochiFlushIdbWrites = flushPendingIdbWrites;
+try {
+if (typeof document !== 'undefined' && document.addEventListener) {
+document.addEventListener('visibilitychange', function () {
+try { if (document.visibilityState === 'hidden') flushPendingIdbWrites(); } catch (e) {}
+});
+}
+if (window.addEventListener) {
+window.addEventListener('pagehide', flushPendingIdbWrites);
+window.addEventListener('beforeunload', flushPendingIdbWrites);
+}
+} catch (e) {}
 window.xyStore = function (prefix) {
 return {
 get(k) {
@@ -16967,7 +17038,7 @@ lsDirtyAdd(key); // 写失败 → 标记：回填时该键以 IDB 为准
 } else {
 try { localStorage.removeItem(key); } catch (e) {}
 }
-try { if (window.idbSet) window.idbSet(key, v); } catch (e) {}
+try { queueIdbWrite(key, v); } catch (e) {}
 },
 remove(k) {
 const key = prefix + ':' + k;
@@ -16975,6 +17046,7 @@ if (memoryCache) delete memoryCache[key];
 try { localStorage.removeItem(key); } catch (e) {}
 try { wrjForget(key); } catch (e) {}
 if (_bigIdx[key] !== undefined) { delete _bigIdx[key]; bigIdxSave(); }
+try { _pendWrites.delete(key); } catch (e) {}
 try { if (window.idbDelete) window.idbDelete(key); } catch (e) {}
 }
 };
@@ -20597,6 +20669,65 @@ buildSplashToc(nl);
 document.dispatchEvent(new Event('mochi-notice-rendered'));
 });
 } catch (__e) { try { console.error("[JS] clock.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
+(function () { try {
+(function () {
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dayKey(d) {
+d = d || new Date();
+return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+let curDay = dayKey();
+let fired = false;
+function fire(from, to) {
+fired = true;
+try {
+document.dispatchEvent(new CustomEvent('mochi-day-rollover', { detail: { from: from, to: to } }));
+} catch (e) {}
+try { if (window.calRefreshDay) window.calRefreshDay(); } catch (e) {}
+try { if (window.refreshHomeWidgets) window.refreshHomeWidgets(); } catch (e) {}
+try { if (window.__refreshDailyMemoMood) window.__refreshDailyMemoMood(); } catch (e) {}
+try { if (window.__renderHomeCall) window.__renderHomeCall(); } catch (e) {}
+try { if (window.renderWorkHistory) window.renderWorkHistory(); } catch (e) {}
+try {
+if (window.mochiToast) { window.mochiToast('新的一天，今日记录已刷新'); return; }
+let n = document.getElementById('day-rollover-toast');
+if (!n) {
+n = document.createElement('div');
+n.id = 'day-rollover-toast';
+n.style.cssText = 'position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:90;' +
+'background:rgba(28,28,32,.88);color:#fff;font-size:12px;line-height:1;padding:9px 14px;' +
+'border-radius:999px;pointer-events:none;opacity:0;transition:opacity .28s ease;' +
+'font-family:inherit;white-space:nowrap;';
+document.body.appendChild(n);
+}
+n.textContent = '新的一天，今日记录已刷新';
+void n.offsetWidth;
+n.style.opacity = '1';
+clearTimeout(n._timer);
+n._timer = setTimeout(function () { n.style.opacity = '0'; }, 3000);
+} catch (e) {}
+}
+function check() {
+let now = '';
+try { now = dayKey(); } catch (e) { return false; }
+if (now === curDay) return false;
+const from = curDay;
+curDay = now;
+fire(from, now);
+return true;
+}
+window.mochiDayKey = dayKey;
+window.mochiDayCheck = check;
+window.mochiDayRolledToday = function () { return fired; };
+setInterval(function () { try { check(); } catch (e) {} }, 20000);
+document.addEventListener('visibilitychange', function () {
+if (document.hidden) return;
+try { check(); } catch (e) {}
+});
+window.addEventListener('focus', function () { try { check(); } catch (e) {} });
+window.addEventListener('pageshow', function () { try { check(); } catch (e) {} });
+})();
+} catch (__e) { try { console.error("[JS] day-rollover.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
 (function () { try {
 (function () {
 try {
@@ -26245,6 +26376,10 @@ try { updateFishDays(); } catch (e) {}
 try { renderQuoteOfDay(); } catch (e) {}
 try { updateLove(); } catch (e) {}
 };
+document.addEventListener('mochi-day-rollover', function () {
+try { window.refreshHomeWidgets(); } catch (e) {}
+try { syncCheckinBtn(); } catch (e) {}
+});
 const dateInput = document.getElementById('love-date-input');
 const dateBtnTxt = document.getElementById('love-date-btn-txt');
 const dateBtn = document.getElementById('love-date-btn');
@@ -30520,8 +30655,8 @@ const d = (window.getDefaultCards && window.getDefaultCards()) || null;
 if (d && d.type === 'poke') action = d.text;
 }
 if (!action) {
-const cards = pokeAllCards();
-action = cards.length ? pick(cards) : '拍了拍你';
+const cards = pokeTaOnlyCards();
+action = cards.length ? pick(cards) : '拍了拍我';
 }
 let text;
 if (action.indexOf('你') >= 0) {
@@ -32040,6 +32175,15 @@ const out = [];
 (pokeUserGroups[kind] || []).forEach(g => {
 if (Array.isArray(g) && Array.isArray(g[1])) g[1].forEach(x => out.push(x));
 });
+});
+try { ((window.getPokeCards && window.getPokeCards()) || []).forEach(x => out.push(x)); } catch (e) {}
+return out;
+}
+function pokeTaOnlyCards() {
+const out = [];
+(POKE_PRESETS.ta || []).forEach(x => out.push(x));
+(pokeUserGroups.ta || []).forEach(g => {
+if (Array.isArray(g) && Array.isArray(g[1])) g[1].forEach(x => out.push(x));
 });
 try { ((window.getPokeCards && window.getPokeCards()) || []).forEach(x => out.push(x)); } catch (e) {}
 return out;
@@ -45724,6 +45868,15 @@ return calCache;
 }
 window.calGetDayEntry = getDayEntry;
 window.calGetMyMessage = function (ds) { return store.get('cal-my-' + ds) || ''; };
+window.calRefreshDay = function () {
+try {
+calCache = null;
+viewM = -1;
+selDate = todayStr();
+if (page && !page.hidden) render();
+} catch (e) {}
+};
+document.addEventListener('mochi-day-rollover', function () { try { window.calRefreshDay(); } catch (e) {} });
 document.addEventListener('contact-switched', function () {
 try { calCache = null; viewY = 0; viewM = -1; selDate = todayStr(); _firstUse = null; _cleanedOld = false; } catch (e) {}
 });
@@ -46056,6 +46209,117 @@ doGreet();
 }
 }
 maybeGreet();
+})();
+(function () {
+const kLast = 'cal-last-login';
+const today = todayStr();
+let last = '';
+try { last = store.get(kLast) || ''; } catch (e) {}
+function markLogin() {
+try { store.set(kLast, today); } catch (e) {}
+try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + kLast, today); } catch (e) {}
+}
+if (!last || last === today) { markLogin(); return; }   // 首次使用 / 同一天再次打开：不弹
+if (last < firstUseDate()) { markLogin(); return; }     // 首用日之前没有内容
+let tooOld = false;
+try {
+const l0 = last.split('-'), t0 = today.split('-');
+const lD = new Date(+l0[0], +l0[1] - 1, +l0[2]);
+const tD = new Date(+t0[0], +t0[1] - 1, +t0[2]);
+tooOld = (tD - lD) / 86400000 > 7;
+} catch (e) {}
+if (tooOld) { markLogin(); return; }
+let e2 = null;
+try { e2 = getDayEntry(last); } catch (e) { e2 = null; }
+if (!e2) { markLogin(); return; }
+const myCid = window.__activeCid || 'default';
+function escS(s) {
+return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+.replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtMD(ds) {
+const p = String(ds || '').split('-');
+return p.length === 3 ? ((+p[1]) + '月' + (+p[2]) + '日') : ds;
+}
+function closePop() {
+const m = document.getElementById('cal-day-mask');
+if (m) m.remove();
+}
+function openCalPage() {
+const calApp = document.querySelector('.app[data-app="calendar"]');
+const editing = Array.from(document.querySelectorAll('.app-grid')).some(g => g.classList.contains('editing'));
+if (editing) return;
+document.querySelectorAll('.page').forEach(p => p.hidden = true);
+page.hidden = false;
+viewM = -1;
+selDate = todayStr();
+render();
+}
+function show() {
+if (document.getElementById('cal-day-mask')) return;
+const mask = document.createElement('div');
+mask.id = 'cal-day-mask';
+mask.style.cssText = 'position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.30);display:flex;' +
+'align-items:center;justify-content:center;padding:18px;box-sizing:border-box;' +
+'font-family:inherit;-webkit-tap-highlight-color:transparent;';
+const box = document.createElement('div');
+box.id = 'cal-day-pop';
+box.style.cssText = 'width:min(340px,100%);max-height:74vh;overflow:auto;background:rgba(255,255,255,.98);' +
+'border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:16px 16px 14px;box-sizing:border-box;text-align:left;';
+const nm = store.get('lbl-partner') || 'TA';
+const moodTxt = e2.mood + (e2.cat && e2.cat !== e2.mood ? '（' + e2.cat + '）' : '');
+const body = '今日心情：' + moodTxt + '\nTA 正在：' + e2.activity +
+'\n\nTA 留言：\n' + calCleanMsg(e2.message);
+box.innerHTML =
+'<div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:#9a8f88;margin-bottom:10px;">' +
+'心情日历 · ' + escS(fmtMD(last)) + '</div>' +
+'<div style="font-size:16px;font-weight:700;color:#1c1c20;margin-bottom:8px;">' +
+escS(window.taFit ? window.taFit(nm) : nm) + ' 那天</div>' +
+'<div style="font-size:13px;line-height:1.75;color:#4a4440;white-space:pre-line;word-break:break-word;">' +
+escS(window.taFit ? window.taFit(body) : body) + '</div>' +
+'<div style="display:flex;gap:10px;margin-top:16px;">' +
+'<button type="button" id="cal-day-pop-close" style="flex:1;height:40px;border-radius:12px;' +
+'border:1px solid rgba(0,0,0,.12);background:#fff;color:#4a4440;font-size:13px;font-family:inherit;' +
+'cursor:pointer;">知道了</button>' +
+'<button type="button" id="cal-day-pop-open" style="flex:1;height:40px;border-radius:12px;border:0;' +
+'background:#1c1c20;color:#fff;font-size:13px;font-family:inherit;cursor:pointer;">打开日历</button>' +
+'</div>';
+mask.appendChild(box);
+mask.addEventListener('click', function (ev) { if (ev.target === mask) closePop(); });
+document.body.appendChild(mask);
+const c1 = document.getElementById('cal-day-pop-close');
+const c2 = document.getElementById('cal-day-pop-open');
+if (c1) c1.addEventListener('click', closePop);
+if (c2) c2.addEventListener('click', function () { closePop(); openCalPage(); });
+}
+function isShown(el) {
+if (!el || el.hidden) return false;
+try {
+const cs = getComputedStyle(el);
+if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+} catch (e) {}
+const r = el.getBoundingClientRect();
+return r.width > 0 && r.height > 0;
+}
+let waited = 0;
+const iv = setInterval(function () {
+waited += 500;
+if ((window.__activeCid || 'default') !== myCid) { clearInterval(iv); return; }
+const splashEl = document.getElementById('splash') || document.querySelector('.splash');
+const splashGone = !splashEl || splashEl.classList.contains('hide') || !isShown(splashEl);
+const phonePage = document.getElementById('page-phone');
+const phoneVisible = isShown(phonePage);
+if (splashGone && phoneVisible) {
+clearInterval(iv);
+markLogin();
+setTimeout(function () {
+if ((window.__activeCid || 'default') !== myCid) return;
+show();
+}, 1200);
+return;
+}
+if (waited >= 60000) { clearInterval(iv); markLogin(); } // 60 秒没进桌面：放弃弹窗，只记登录日
+}, 500);
 })();
 })();
 } catch (__e) { try { console.error("[JS] calendar.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
@@ -54671,6 +54935,9 @@ if (hp && !hp.hidden) render();
 window.__renderHomeCall = function () {
 try { if (!document.getElementById('page-home').hidden && htab === 'call') render(); } catch (e) {}
 };
+document.addEventListener('mochi-day-rollover', function () {
+try { if (!document.getElementById('page-home').hidden) render(); } catch (e) {}
+});
 })();
 } catch (__e) { try { console.error("[JS] records.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
 (function () { try {
@@ -59628,7 +59895,16 @@ const list2 = load();
 const mine = list2.filter(x => (x.role || x.by) === 'me');
 if (!mine.length) return;
 const pick = mine[Math.floor(Math.random() * mine.length)];
-const f = { kind: 'feed', text: pick.content || '', imgs: (pick.imgs || []).slice(), ts: pick.ts || Date.now() };
+let cm = [];
+try { cm = JSON.parse(JSON.stringify(pick.comments || [])); } catch (e) { cm = []; }
+const f = {
+kind: 'feed',
+text: pick.content || '',
+imgs: (pick.imgs || []).slice(),
+comments: Array.isArray(cm) ? cm : [],
+side: 'out',
+ts: pick.ts || Date.now()
+};
 const s = window.storeFor(cid);
 let fav = [];
 try { fav = JSON.parse(s.get('fav-msgs') || '[]'); } catch (e) { fav = []; }
@@ -61917,6 +62193,14 @@ const ckPanel = document.getElementById('ck-panel');
 if (ckPanel) ckPanel.hidden = true;
 } catch (e) {}
 });
+window.__refreshDailyMemoMood = function () {
+try {
+const m = document.getElementById('memo-text');
+if (m) m.textContent = todayMemoText() || '点这里记一句话';
+const md = document.getElementById('today-mood-text');
+if (md) md.textContent = todayMoodText() || '点一下选心情';
+} catch (e) {}
+};
 (function () {
 let lastDay = dayStr(new Date());
 setInterval(function () {
@@ -61924,12 +62208,12 @@ try {
 const now = dayStr(new Date());
 if (now === lastDay) return;
 lastDay = now;
-const m = document.getElementById('memo-text');
-if (m) m.textContent = todayMemoText() || '点这里记一句话';
-const md = document.getElementById('today-mood-text');
-if (md) md.textContent = todayMoodText() || '点一下选心情';
+try { window.__refreshDailyMemoMood(); } catch (e) {}
 } catch (e) {}
 }, 30000);
+document.addEventListener('mochi-day-rollover', function () {
+try { lastDay = dayStr(new Date()); window.__refreshDailyMemoMood(); } catch (e) {}
+});
 })();
 })();
 (function () {
@@ -80456,6 +80740,17 @@ if (!document.getElementById('mood-back')) setTimeout(bindChrome, 1500);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+document.addEventListener('mochi-day-rollover', function () {
+try {
+_interactCache.built = false;
+const pg = document.getElementById('page-mood');
+if (!pg || pg.hidden) return;
+const now = new Date();
+curYM = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+renderToday();
+renderMonth();
+} catch (e) {}
+});
 window.openMoodDiary = openMoodDiary;
 window.moodDiaryToday = function () {
 try {
@@ -81674,6 +81969,10 @@ let expKeyBytes = 0;
 async function doExport(mode) {
 const cfg = exportCfg(mode);
 try {
+try {
+if (window.mochiFlushIdbWrites) window.mochiFlushIdbWrites();
+await new Promise(function (r) { setTimeout(r, 300); });
+} catch (e) {}
 await runExport(cfg);
 } catch (e) {
 impHide();
@@ -85288,10 +85587,24 @@ taSay(lines[Math.floor(Math.random() * lines.length)], 2000 + Math.random() * 30
 return true;
 } catch (e) { return false; }
 }
+const WR_BOOT_TS = Date.now();
+const WR_LAUNCH_QUIET_MS = 15 * 60 * 1000;
+function wrInLaunchQuiet() { return (Date.now() - WR_BOOT_TS) < WR_LAUNCH_QUIET_MS; }
 function scheduleTaOutfit() {
 try {
-setTimeout(function () { try { taChangeOutfit(); taChangeMyOutfit(); } catch (e) {} }, 9000 + Math.random() * 16000);
-setTimeout(function () { try { maybeCoupleInvite(); } catch (e) {} }, 14000 + Math.random() * 20000);
+let d1 = 9000 + Math.random() * 16000;
+let d2 = 14000 + Math.random() * 20000;
+if (wrInLaunchQuiet()) {
+const rest = WR_LAUNCH_QUIET_MS - (Date.now() - WR_BOOT_TS);
+d1 = rest + 6000 + Math.random() * 20000;
+d2 = rest + 12000 + Math.random() * 30000;
+}
+setTimeout(function () {
+try { if (!wrInLaunchQuiet()) { taChangeOutfit(); taChangeMyOutfit(); } } catch (e) {}
+}, d1);
+setTimeout(function () {
+try { if (!wrInLaunchQuiet()) maybeCoupleInvite(); } catch (e) {}
+}, d2);
 } catch (e) {}
 }
 const COUPLE_PAIRS = [
@@ -85505,7 +85818,23 @@ return;
 backHome(el('page-wardrobe'));
 });
 })();
-setTimeout(function () { try { taChangeOutfit(); taChangeMyOutfit(); } catch (e) {} }, 7000 + Math.random() * 10000);
+(function outfitIdleLoop() {
+function next() {
+let wait;
+if (wrInLaunchQuiet()) {
+wait = (WR_LAUNCH_QUIET_MS - (Date.now() - WR_BOOT_TS)) + 10 * 60 * 1000 + Math.random() * 30 * 60 * 1000;
+} else {
+wait = 30 * 60 * 1000 + Math.random() * 60 * 60 * 1000;
+}
+setTimeout(function () {
+try {
+if (!wrInLaunchQuiet()) { taChangeOutfit(); taChangeMyOutfit(); }
+} catch (e) {}
+next();
+}, wait);
+}
+next();
+})();
 document.addEventListener('contact-switched', function () {
 try { scheduleTaOutfit(); } catch (e) {}
 });
@@ -87284,4 +87613,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mw52b1bk -->
+<!-- __MOCHI_EOF__ mwhzf5rf -->
