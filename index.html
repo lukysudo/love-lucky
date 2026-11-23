@@ -8931,9 +8931,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1794759937436">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1795434005330">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-16 00:25<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-23 19:40<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -18252,6 +18252,13 @@ document.addEventListener('mochi-restore-done', render);
 document.addEventListener('mochi-wrj-heal', render);
 let lastHour = -1;
 let lastSt = '', lastFull = '';
+const _onlineSent = { key: '', ts: 0 };
+function cameOnlineOnce(curKey) {
+if (_onlineSent.key === curKey) return false;
+_onlineSent.key = curKey;
+_onlineSent.ts = Date.now();
+return true;
+}
 function hourTick() {
 const st = status();
 const full = fullText();
@@ -18271,7 +18278,7 @@ if (prevRec && prevRec !== curKey) {
 try { recOffline = (prevRec.split('|')[2] === 'offline'); } catch (e) {}
 }
 const cameOnline = (prevSt === 'offline' && !first) || (recOffline && st !== 'offline');
-if (cameOnline && st !== 'offline') {
+if (cameOnline && st !== 'offline' && cameOnlineOnce(curKey)) {
 try {
 if (window.taSayRaw && Math.random() < 0.8) {
 window.taSayRaw('（TA 上线了 · ' + full + '）', { special: 'poke', initiative: true });
@@ -30720,6 +30727,7 @@ text = '{ta} ' + action.slice(1);
 } else {
 text = '{ta} ' + action;
 }
+if (sysDupGuard(text)) return;
 addIn(text, { special: 'poke' });
 }
 function chatUnread() { try { return parseInt(store.get('chat-unread'), 10) || 0; } catch (e) { return 0; } }
@@ -31065,8 +31073,25 @@ if (sysNickSweepMsgs(msgs, oldName)) { saveMsgs(); try { flushSave(); } catch (e
 try { if (chatVisible()) renderWindow(true); } catch (e) {}
 } catch (e) {}
 };
+var SYS_DUP_RE = /更换了(?:你的)?头像|更换了昵称|换了昵称|上线了|拍了拍/;
+function sysDupGuard(text, ts) {
+try {
+const s = String(text == null ? '' : text);
+if (!s || !SYS_DUP_RE.test(s)) return false;
+const now = ts || Date.now();
+const n = msgs.length;
+for (let i = n - 1; i >= 0 && i >= n - 40; i--) {
+const r = msgs[i];
+if (!r) continue;
+if (now - (r.ts || 0) > 90000) break;
+if (String(r.text || '') === s) return true;
+}
+} catch (e) {}
+return false;
+}
 window.chatAddSystem = function (text, opts) {
 opts = opts || {};
+if (sysDupGuard(text)) return null;
 return addIn(text, { special: opts.special || 'poke', img: opts.img, mailNotice: opts.mailNotice, feedNotice: opts.feedNotice, weatherNotice: opts.weatherNotice, askQuestion: opts.askQuestion, askStatus: opts.askStatus, askOptions: opts.askOptions, askType: opts.askType, askTs: opts.askTs, choiceQuestion: opts.choiceQuestion, choiceOptions: opts.choiceOptions, choicePref: opts.choicePref, choiceCat: opts.choiceCat, curiousQuestion: opts.curiousQuestion, curiousQuick: opts.curiousQuick, curiousReplies: opts.curiousReplies, curiousFollowup: opts.curiousFollowup, curiousQid: opts.curiousQid, curiousCat: opts.curiousCat, roastText: opts.roastText, roastCat: opts.roastCat, deskCk: opts.deskCk, deskCkDir: opts.deskCkDir });
 };
 window.chatAddIn = function (text, opts) {
@@ -31958,7 +31983,9 @@ window.taSayRaw = function (text, opts) {
 try {
 const s = String(text == null ? '' : text);
 const needPrefix = s.charAt(0) !== '（' && s.charAt(0) !== '(';
-addIn((needPrefix ? chatPartnerName() + ' ' : '') + s, opts || { special: 'poke', initiative: true });
+const full = (needPrefix ? chatPartnerName() + ' ' : '') + s;
+if (!needPrefix && sysDupGuard(full)) return true;
+addIn(full, opts || { special: 'poke', initiative: true });
 return true;
 } catch (e) { return false; }
 };
@@ -35128,7 +35155,10 @@ html += '</div>';
 m.innerHTML = html + side;
 fillAvatar(m.querySelector('.msg-av'), 'cs-avatar-user');
 } else if (kind === 'mail') {
-const tag = f.mailType === 'received' ? '信箱来信' : '信箱回信';
+const tag = f.mailType === 'received' ? '信箱来信'
+: f.mailType === 'reply-me' ? '我的回信'
+: f.mailType === 'reply-ta' ? '对方的回信'
+: '信箱回信';
 let html = '<div class="fav-item-card">' +
 '<span class="fav-item-tag">' + tag + (f.title ? ' · 《' + escTxt(f.title) + '》' : '') + '</span>' +
 '<div class="fav-item-body">' + favTextHtml(f.text) + '</div>' +
@@ -47505,10 +47535,8 @@ function checkMeAvatarRefresh() {
 try {
 if (!getMeEnabled()) return;
 const now = Date.now();
-let last = getMeAvatarLast();
-let next = getMeAvatarNext();
-if (last > now || last < 0 || isNaN(last)) { last = 0; next = 0; }
-if ((now - last) / 36e5 < next) return;
+const cyc = cycleInfo('avatar-me-lib');
+if (!cyc.due) return;
 const lib = getMeLib();
 if (!lib.length) return;
 const idx = Math.floor(Math.random() * lib.length);
@@ -47521,9 +47549,9 @@ const invite = Math.random() * 100 < INVITE_PROB;
 if (invite) {
 const mask = document.getElementById('modal-mask');
 if (mask && !mask.hidden) return;
+if (!inviteCool('av')) return;
 }
-store.set('avatar-me-lib-last', String(now));
-store.set('avatar-me-lib-next', String(1 + Math.random() * 7));
+markCycle('avatar-me-lib');
 if (invite) {
 showMeAvatarInvite(data);
 if (document.visibilityState === 'hidden' && window.bgNotifyCheck) {
@@ -47544,16 +47572,44 @@ toast(text);
 }
 } catch (e) {}
 }
+const _cycleMem = {};
+function cycleInfo(key) {
+try {
+const now = Date.now();
+let last = parseInt(store.get(key + '-last'), 10); if (isNaN(last)) last = 0;
+let next = parseFloat(store.get(key + '-next')); if (isNaN(next)) next = 0;
+const mem = _cycleMem[key];
+if (mem) {
+if (mem.last > last) last = mem.last;
+if (mem.next > next) next = mem.next;
+}
+if (last > now || last < 0 || isNaN(last)) { last = 0; next = 0; }
+return { last: last, next: next, due: (now - last) / 36e5 >= next };
+} catch (e) { return { last: 0, next: 0, due: true }; }
+}
+function markCycle(key) {
+const now = Date.now();
+const next = 1 + Math.random() * 7;
+_cycleMem[key] = { last: now, next: next };
+try { store.set(key + '-last', String(now)); } catch (e) {}
+try { store.set(key + '-next', String(next)); } catch (e) {}
+return next;
+}
+const _inviteAt = {};
+function inviteCool(scope) {
+const now = Date.now();
+if (now - (_inviteAt[scope] || 0) < 30 * 60000) return false;
+_inviteAt[scope] = now;
+return true;
+}
 function getAvatarLast() { const v = parseInt(store.get('avatar-lib-last'), 10); return isNaN(v) ? 0 : v; }
 function getAvatarNext() { const v = parseFloat(store.get('avatar-lib-next')); return isNaN(v) ? 0 : v; }
 function checkAvatarLibRefresh() {
 try {
 if (!getEnabled()) return;
 const now = Date.now();
-let last = getAvatarLast();
-let next = getAvatarNext();
-if (last > now || last < 0 || isNaN(last)) { last = 0; next = 0; }
-if ((now - last) / 36e5 < next) return;
+const cyc = cycleInfo('avatar-lib');
+if (!cyc.due) return;
 const lib = getLib();
 if (!lib.length) return;
 const idx = Math.floor(Math.random() * lib.length);
@@ -47562,8 +47618,7 @@ if (!data) return;
 if (data === (store.get('cs-avatar-partner') || store.get('avatar-partner'))) return;
 const curHash = store.get('avatar-lib-cur-hash');
 if (curHash && strHash(data) === curHash) return;
-store.set('avatar-lib-last', String(now));
-store.set('avatar-lib-next', String(1 + Math.random() * 7));
+markCycle('avatar-lib');
 normalizeAvSize(data, function (fit) {
 store.set('cs-avatar-partner', fit);
 applyAvatarImg(fit, false, true);
@@ -47877,18 +47932,15 @@ function checkNickAutoRefresh() {
 try {
 if (store.get('nick-auto') !== '1') return;
 const now = Date.now();
-let last = parseInt(store.get('nick-lib-last'), 10); if (isNaN(last)) last = 0;
-let next = parseFloat(store.get('nick-lib-next')); if (isNaN(next)) next = 0;
-if (last > now || last < 0 || isNaN(last)) { last = 0; next = 0; }
-if ((now - last) / 36e5 < next) return;
+const cyc = cycleInfo('nick-lib');
+if (!cyc.due) return;
 const lib = nickLibLoad();
 if (!lib.length) return;
 const idx = Math.floor(Math.random() * lib.length);
 const t = lib[idx] && lib[idx].t;
 if (!t) return;
 if (t === (store.get('cs-lbl-partner') || '')) return; // 随机到当前名字：跳过不换、不推进计时
-store.set('nick-lib-last', String(now));
-store.set('nick-lib-next', String(1 + Math.random() * 7));
+markCycle('nick-lib');
 const oldName = cPartnerName();
 store.set('cs-lbl-partner', t);
 nickApply(oldName);
@@ -47902,10 +47954,8 @@ function checkMeNickAutoRefresh() {
 try {
 if (store.get('me-nick-auto') !== '1') return;
 const now = Date.now();
-let last = parseInt(store.get('me-nick-lib-last'), 10); if (isNaN(last)) last = 0;
-let next = parseFloat(store.get('me-nick-lib-next')); if (isNaN(next)) next = 0;
-if (last > now || last < 0 || isNaN(last)) { last = 0; next = 0; }
-if ((now - last) / 36e5 < next) return;
+const cyc = cycleInfo('me-nick-lib');
+if (!cyc.due) return;
 const lib = meNickLibLoad();
 if (!lib.length) return;
 const idx = Math.floor(Math.random() * lib.length);
@@ -47916,9 +47966,9 @@ const invite = Math.random() * 100 < INVITE_PROB;
 if (invite) {
 const mask = document.getElementById('modal-mask');
 if (mask && !mask.hidden) return; // 已有弹窗：本次跳过，不推进计时
+if (!inviteCool('nick')) return;
 }
-store.set('me-nick-lib-last', String(now));
-store.set('me-nick-lib-next', String(1 + Math.random() * 7));
+markCycle('me-nick-lib');
 if (invite) {
 showMeNickInvite(t);
 try {
@@ -57238,10 +57288,25 @@ const delBtn = document.getElementById('mail-del-btn');
 if (delBtn) delBtn.addEventListener('click', () => deleteLetter(l));
 const favBtn = document.getElementById('mail-fav-btn');
 if (favBtn) favBtn.addEventListener('click', () => {
-if (window.addMyFavItem) {
-const ok = window.addMyFavItem({ kind: 'mail', mailType: 'received', title: l.tt || '', text: l.content || '', ts: l.tm || Date.now() });
-toast(ok ? '已收藏到我的收藏' : '这封来信已收藏过');
-if (ok) favBtn.textContent = '已收藏';
+if (!window.addMyFavItem) return;
+const mainOk = window.addMyFavItem({ kind: 'mail', mailType: 'received', title: l.tt || '', text: l.content || '', ts: l.tm || Date.now() });
+let extra = 0, dup = 0;
+const addReply = (r, type) => {
+const c = r && String(r.content || '');
+if (!c) return;
+const rts = Number(r.tm) || (l.tm || Date.now());
+const ok = window.addMyFavItem({ kind: 'mail', mailType: type, title: l.tt || '', text: c, ts: rts });
+if (ok) extra++; else dup++;
+};
+addReply(l.myReply, 'reply-me');
+addReply(l.partnerReply, 'reply-ta');
+if (mainOk) {
+toast('已收藏到我的收藏' + (extra ? '（含 ' + extra + ' 条回信）' : ''));
+favBtn.textContent = '已收藏';
+} else if (extra) {
+toast('已补收藏 ' + extra + ' 条回信' + (dup ? '（另有 ' + dup + ' 条已收藏过）' : ''));
+} else {
+toast(dup ? '这封信和回信都已收藏过' : '这封来信已收藏过');
 }
 });
 }
@@ -57994,19 +58059,34 @@ if (upImg) upImg.addEventListener('click', () => mailUploadImage(textarea));
 }
 bindMailToolbar('#page-mail-write', 'mail-input');
 bindMailToolbar('#page-mail-reply', 'mail-reply-input');
+function mailLegacyDownload(blob, fname) {
+try {
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = fname;
+document.body.appendChild(a);
+a.click();
+setTimeout(() => { try { if (a.parentNode) a.remove(); } catch (e) {} }, 5000);
+setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 300000);
+toast('已导出 ' + fname);
+} catch (e) { toast('导出失败，请换系统浏览器重试'); }
+}
 function mailExportData() {
 const list = load();
 const json = JSON.stringify({ version: '1.0', app: 'mochi-mail', exportTime: new Date().toISOString(), letters: list }, null, 2);
-try {
-const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-const a = document.createElement('a');
-a.href = URL.createObjectURL(blob);
-a.download = '信箱数据_' + new Date().toISOString().slice(0, 10) + '.json';
-document.body.appendChild(a);
-a.click();
-setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-toast('已导出 ' + list.length + ' 封信');
-} catch (e) { toast('导出失败'); }
+const fname = '信箱数据_' + new Date().toISOString().slice(0, 10) + '.json';
+let blob;
+try { blob = new Blob([json], { type: 'application/json;charset=utf-8' }); }
+catch (e) { toast('导出失败'); return; }
+try { if (window.mochiFlushIdbWrites) window.mochiFlushIdbWrites(); } catch (e) {}
+if (typeof window.mochiExportBlob === 'function') {
+window.mochiExportBlob(blob, fname, '信箱数据').then((res) => {
+if (res === 'ok' || res === 'blocked') return;
+mailLegacyDownload(blob, fname);
+}).catch(() => mailLegacyDownload(blob, fname));
+return;
+}
+mailLegacyDownload(blob, fname);
 }
 function mailReadFileText(file) {
 return new Promise((resolve) => {
@@ -58078,11 +58158,14 @@ toast('信件已删除');
 }, { noInput: true, staticText: '删除后将无法恢复。' });
 }
 }
-const mailExportBtn = document.getElementById('mail-export');
-if (mailExportBtn) mailExportBtn.addEventListener('click', mailExportData);
-const mailImportBtn = document.getElementById('mail-import');
-if (mailImportBtn) {
-mailImportBtn.addEventListener('click', () => {
+if (!document.__mochiMailBtnsBound) {
+document.__mochiMailBtnsBound = true;
+document.addEventListener('click', function (e) {
+const t = e.target && e.target.closest ? e.target.closest('#mail-export, #mail-import, #mail-clear') : null;
+if (!t) return;
+const id = t.id;
+if (id === 'mail-export') { mailExportData(); return; }
+if (id === 'mail-clear') { mailClearAll(); return; }
 const input = document.createElement('input');
 input.type = 'file';
 input.accept = '.json,application/json';
@@ -58093,8 +58176,6 @@ if (f) mailImportFile(f);
 input.click();
 });
 }
-const mailClearBtn = document.getElementById('mail-clear');
-if (mailClearBtn) mailClearBtn.addEventListener('click', mailClearAll);
 render();
 updateBadge();
 function mailMergeFromIdb(v, cid) {
@@ -59182,17 +59263,21 @@ el.classList.add('feed-hl');
 setTimeout(() => el.classList.remove('feed-hl'), 2400);
 }
 function refreshPostCard(pid, preload) {
-const el = document.getElementById('feed-post-' + pid);
+let els = [];
+try { els = Array.prototype.slice.call(document.querySelectorAll('[id="feed-post-' + String(pid).replace(/["\\]/g, '') + '"]')); } catch (e) { els = []; }
+const el = els[0] || document.getElementById('feed-post-' + pid);
 if (!el) { renderVisible(); return; }
 const p = (preload && preload.id === pid) ? preload : load().find(x => x.id === pid);
 if (!p) { renderVisible(); return; }
-const html = el.closest('#feed-all-list') ? postCardHtmlAll(p) : postCardHtml(p, partnerName());
+els.forEach(node => {
+const html = node.closest('#feed-all-list') ? postCardHtmlAll(p) : postCardHtml(p, partnerName());
 const wrap = document.createElement('div');
 wrap.innerHTML = html;
 const fresh = wrap.firstElementChild;
 if (!fresh || fresh.id !== 'feed-post-' + pid) { renderVisible(); return; }
-el.replaceWith(fresh);
+node.replaceWith(fresh);
 bindEvents(fresh);
+});
 }
 function bindEvents(listEl) {
 feedBindMoreBtn(listEl);
@@ -59276,11 +59361,13 @@ const p = list.find(x => x.id === pid);
 if (!window.addMyFavItem) { toast('收藏功能暂不可用'); return; }
 if (!p) { toast('未找到这条动态'); return; }
 const isMine = (p.role || p.by) === 'me';
+let cm = [];
+try { cm = JSON.parse(JSON.stringify(p.comments || [])); } catch (e) { cm = (p.comments || []).slice(); }
 const ok = window.addMyFavItem({
 kind: 'feed',
 text: p.content || '',
 imgs: (p.imgs || []).slice(),
-comments: (p.comments || []).slice(),
+comments: Array.isArray(cm) ? cm : [],
 ts: p.ts || Date.now(),
 side: isMine ? 'out' : 'in'
 });
@@ -64928,7 +65015,8 @@ if (!piggyPage.hidden) piggyRender();
 });
 })();
 } catch (__e) { try { console.error("[JS] p2-features.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
-(function () { try {
+</script>
+<script>(function () { try {
 (function () {
 if (window.__giftShopInit) return;
 window.__giftShopInit = true;
@@ -66254,8 +66342,7 @@ document.addEventListener('DOMContentLoaded', init);
 } else { init(); }
 })();
 } catch (__e) { try { console.error("[JS] gift-shop.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
-</script>
-<script>(function () { try {
+(function () { try {
 (function () {
 const GNS = 'xy-home-v2';
 function gStore() { try { return window.xyStore(GNS); } catch (e) { return null; } }
@@ -75374,7 +75461,8 @@ fast: false
 };
 })();
 } catch (__e) { try { console.error("[JS] connect-four.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
-(function () { try {
+</script>
+<script>(function () { try {
 (function () {
 const panel = document.getElementById('chat-ms-panel');
 if (!panel) return;
@@ -77435,8 +77523,7 @@ fast: false
 };
 })();
 } catch (__e) { try { console.error("[JS] memory-game.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
-</script>
-<script>(function () { try {
+(function () { try {
 (function () {
 const panel = document.getElementById('chat-gomoku-panel');
 if (!panel) return;
@@ -87663,4 +87750,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mwi1q6qk -->
+<!-- __MOCHI_EOF__ mwt71suq -->
