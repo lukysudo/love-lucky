@@ -6,8 +6,8 @@
 // 会一直显示「正在安装」永不完成（WebAPK 安装要经 SW 拉 start_url/图标）。
 // 现在每个请求最多等 NETWORK_TIMEOUT 毫秒，超时立即回退缓存（没缓存则快速
 // 失败），SW 最迟约 10 秒内必然激活，安装/加载都不再无限挂起。
-const CACHE = 'mochi-mwt71suq';
-const BUILD_INFO = '部署于 2026-11-23 19:40';
+const CACHE = 'mochi-mx1sjo0z';
+const BUILD_INFO = '部署于 2026-11-29 20:04';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 // v3.10.x：网络优先超时从 8000 → 3500ms。GitHub Pages 国内访问经常 >8s，
 // 原 8s 超时导致手机端 fetch 频繁超时 → 回退 SW 缓存旧 index.html → 用户永远
@@ -111,20 +111,66 @@ function bootPage() {
   });
 }
 
+// FIX 2026-11-29（刷新出 Chrome「此页存在问题」错误页）：
+// 导航兜底链路原来「每次导航都要做两件重活」——① 把缓存里整份 4.85MB 的 index.html
+// 读成字符串跑 EOF 校验；② 不管命中与否都再 fetch 一次整包（线上 6MB）并再 .text()
+// 一次。手机上这两步等于每次刷新多背 11MB 字符串 + 6MB 流量。
+// 挂机久了（保活音频让定时器全速跑、存储吃紧）缓存后端会变慢，①迟迟不 resolve →
+// respondWith 永不返回 → Chrome 判定导航失败，直接甩「此页存在问题，请稍后再尝试访问」。
+// 现在：校验结果落一个几十字节的哨兵 ./index.ok，命中哨兵就不再读大文件；
+// 后台刷新改成版本比对驱动（只有线上真有新版本才下整包）。
+const IDX_OK_KEY = './index.ok';
+const NAV_JUDGE_TIMEOUT = 1500; // 导航判定（读缓存/校验）硬上限，超时先给占位页
+function markIndexOk(c, stamp) {
+  if (!c) return Promise.resolve(false);
+  return c.put(IDX_OK_KEY, new Response(String(stamp || CACHE), {
+    headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }
+  })).catch(() => false);
+}
+function readIndexOk(c) {
+  if (!c) return Promise.resolve('');
+  return c.match(IDX_OK_KEY).then((m) => (m ? m.text().catch(() => '') : '')).catch(() => '');
+}
+function buildStampOf(name) {
+  const m = /^mochi-([a-z0-9]+)$/.exec(String(name || ''));
+  return m ? (parseInt(m[1], 36) || 0) : 0;
+}
+
 // v3.66.x #297：后台拉完整 index 并写 canonical 缓存，成功后向所有窗口广播 BOOT_READY
 // （占位页收到即 reload，这一次命中缓存秒开）。#134 铁律照旧：截断体不进缓存。
-function fetchAndStore(c, req) {
+// FIX 2026-11-29：入参加超时（原来裸 fetch 没有上限，弱网下这条请求能挂几分钟，
+// 持续占着 SW 与带宽）；写入成功后同步落哨兵，下一次导航不用再读整份做校验。
+function fetchAndStore(c, url) {
   return (async () => {
-    const res = await fetch(req).catch(() => null);
+    const target = url || './index.html';
+    const res = await fetchWithTimeout(target, INDEX_NETWORK_TIMEOUT).catch(() => null);
     if (!(res && res.ok)) return 'fail';
     const t = await res.clone().text().catch(() => '');
     if (!isCompleteHtml(t)) return 'truncated';
     const cc = c || (await caches.open(CACHE));
     await cc.put('./index.html', res.clone()).catch(() => {});
+    await markIndexOk(cc, CACHE);
     const cls = await self.clients.matchAll({ type: 'window' }).catch(() => []);
     (cls || []).forEach((cl) => { try { cl.postMessage({ type: 'BOOT_READY' }); } catch (x) {} });
     return 'fresh';
   })().catch(() => 'fail');
+}
+
+// FIX 2026-11-29：导航命中缓存后的「静默保鲜」改为版本驱动。
+// 先拉 version.json（几百字节，SW 不拦截它会直连网络），只有线上 ts 比当前构建戳
+// 更新才下载整包；拿不到版本或已是最新就什么都不做（不再无脑重下 6MB）。
+async function refreshIndexIfNewer(hit) {
+  try {
+    const c = await caches.open(CACHE).catch(() => null);
+    if (!c) return 'skip';
+    const cur = buildStampOf(CACHE);
+    if (!hit) return fetchAndStore(c, './index.html');
+    const v = await fetchWithTimeout('./version.json?ts=' + Date.now(), NETWORK_TIMEOUT)
+      .then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
+    const ts = v && Number(v.ts) || 0;
+    if (!ts || ts <= cur) return 'skip';
+    return fetchAndStore(c, './index.html');
+  } catch (e) { return 'skip'; }
 }
 
 self.addEventListener('install', (e) => {
@@ -142,7 +188,7 @@ self.addEventListener('install', (e) => {
             if (isIndexUrl(url)) {
               return res.clone().text().then((t) => {
                 if (!isCompleteHtml(t)) return undefined;
-                return c.put(url, res);
+                return c.put(url, res).then(() => markIndexOk(c, CACHE));
               });
             }
             return c.put(url, res);
@@ -198,12 +244,18 @@ self.addEventListener('activate', (e) => {
           // → 用户"退回旧版白屏"（iOS PWA 切后台回前台 WebKit 重新加载 + 网络超时回退）。
           // claim 后异步补一次 fetch 写入当前 CACHE（不阻塞，失败有旧缓存兜底），
           // 下次导航回退优先命中当前 CACHE（新版），不再退回旧版。
-          return caches.open(CACHE).then((c) => c.match('./index.html')).then((hit) => {
+            return caches.open(CACHE).then((c) => c.match('./index.html')).then((hit) => {
             if (hit) {
               // v3.26.x #134：历史截断缓存自愈——存量缓存里的 index.html 可能是
               // 修复上线前已写进去的残缺体（无 EOF 标记），丢弃让它重新走网络补齐
-              return hit.clone().text().then((t) => {
-                if (isCompleteHtml(t)) return;
+              const okNow = readIndexOk(c);
+              return Promise.all([hit.clone().text().catch(() => ''), okNow]).then((pair) => {
+                const t = pair[0];
+                if (isCompleteHtml(t)) {
+                  // FIX 2026-11-29：启动时一次性补落哨兵，之后导航不再读整份大文件
+                  if (pair[1] !== CACHE) return markIndexOk(c, CACHE);
+                  return undefined;
+                }
                 // v3.26.x #136：残缺体删除后先用抢救的完整旧版顶上（离线不留空窗）
                 return c.delete('./index.html').catch(() => {}).then(() => {
                   return rescued ? c.put('./index.html', rescued).catch(() => {}) : undefined;
@@ -217,7 +269,7 @@ self.addEventListener('activate', (e) => {
                 // v3.26.x #134：补写前同样校验完整性，截断体不进缓存
                 return res.clone().text().then((t) => {
                   if (!isCompleteHtml(t)) return undefined;
-                  return c.put('./index.html', res);
+                  return c.put('./index.html', res).then(() => markIndexOk(c, CACHE));
                 });
               }
             }).catch(() => {}));
@@ -305,30 +357,35 @@ self.addEventListener('fetch', (e) => {
   // 写好广播 BOOT_READY，占位页 reload 后必然命中缓存。这里 waitUntil 传的是
   // 「判定结束后才拿到的下载 promise」，所以缓存命中时不会重复下载（不额外耗流量）。
   if (req.mode === 'navigate') {
-    let dl = Promise.resolve('skip');
+    // FIX 2026-11-29（Chrome「此页存在问题」错误页）：原判定链路是
+    //   caches.open → match → 读整份 4.85MB 做 EOF 校验 → 再无条件 fetch 整包 6MB。
+    // 挂机久/存储吃紧时这条链会慢到分钟级：respondWith 迟迟不 resolve，Chrome 直接
+    // 判定导航失败并显示自己的错误页（我们的占位页根本没机会出现）。
+    // 现在：哨兵命中 → 立即返回缓存（毫秒级）；判定超过 NAV_JUDGE_TIMEOUT →
+    // 先给占位页（后台继续），保证导航永远能拿到一个 200 的 HTML。
     const judge = (async () => {
       const c = await caches.open(CACHE).catch(() => null);
-      let hit = null;
-      if (c) {
-        hit = await c.match('./index.html').catch(() => null);
-        if (!hit) hit = await caches.match(req).catch(() => null);
-      }
-      if (hit) {
-        const ct = String((hit.headers && hit.headers.get('content-type')) || 'text/html');
-        if (!/text\/html/i.test(ct)) hit = null;      // #143：PNG 污染条目当未命中
-        else {
-          const t = await hit.clone().text().catch(() => '');
-          if (!isCompleteHtml(t)) {                     // #134：残缺体丢弃，重新拉
-            await c.delete('./index.html').catch(() => {});
-            hit = null;
-          }
-        }
-      }
-      dl = fetchAndStore(c, req);                       // 命中=静默刷新；未命中=补齐缓存
-      return hit;
+      if (!c) return null;
+      let hit = await c.match('./index.html').catch(() => null);
+      if (!hit) hit = await caches.match(req).catch(() => null);
+      if (!hit) return null;
+      // #143：PNG 污染条目当未命中
+      const ct = String((hit.headers && hit.headers.get('content-type')) || 'text/html');
+      if (!/text\/html/i.test(ct)) return null;
+      // 哨兵命中 = 这份 index 写入时已过 #134 完整性校验 → 直接放行，不读大文件
+      const ok = await readIndexOk(c);
+      if (ok === CACHE) return hit;
+      const t = await hit.clone().text().catch(() => '');
+      if (isCompleteHtml(t)) { markIndexOk(c, CACHE); return hit; }
+      await c.delete('./index.html').catch(() => {});     // #134：残缺体丢弃，重新拉
+      return null;
     })().catch(() => null);
-    e.waitUntil(judge.then(() => dl));
-    e.respondWith(judge.then((r) => r || bootPage()));
+    const respP = Promise.race([
+      judge.then((r) => r || bootPage()),
+      new Promise((resolve) => { setTimeout(() => resolve(bootPage()), NAV_JUDGE_TIMEOUT); })
+    ]).catch(() => bootPage());
+    e.respondWith(respP);
+    e.waitUntil(judge.then((r) => refreshIndexIfNewer(r)).catch(() => {}));
     return;
   }
   // v3.26.x #157：导航请求改「缓存优先 + 后台静默刷新」——standalone 桌面快捷方式每次
