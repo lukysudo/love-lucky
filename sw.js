@@ -6,8 +6,8 @@
 // 会一直显示「正在安装」永不完成（WebAPK 安装要经 SW 拉 start_url/图标）。
 // 现在每个请求最多等 NETWORK_TIMEOUT 毫秒，超时立即回退缓存（没缓存则快速
 // 失败），SW 最迟约 10 秒内必然激活，安装/加载都不再无限挂起。
-const CACHE = 'mochi-mx1sjo0z';
-const BUILD_INFO = '部署于 2026-11-29 20:04';
+const CACHE = 'mochi-mx387je4';
+const BUILD_INFO = '部署于 2026-11-30 20:10';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 // v3.10.x：网络优先超时从 8000 → 3500ms。GitHub Pages 国内访问经常 >8s，
 // 原 8s 超时导致手机端 fetch 频繁超时 → 回退 SW 缓存旧 index.html → 用户永远
@@ -120,7 +120,33 @@ function bootPage() {
 // 现在：校验结果落一个几十字节的哨兵 ./index.ok，命中哨兵就不再读大文件；
 // 后台刷新改成版本比对驱动（只有线上真有新版本才下整包）。
 const IDX_OK_KEY = './index.ok';
+// FIX 2026-11-30（手机端「频繁刷新」根因①：版本比对维度错位）：
+// 原 refreshIndexIfNewer 拿 version.json 的 epoch 毫秒 ts 去比 buildStampOf(CACHE)——
+// 后者是缓存名 mochi-<base36> 解析出的哈希数（≈1.9e12 量级），跟 ts 不同量纲且常更大，
+// 结果「永远判定已是最新」→ 后台刷新从不下载新 index；页面每次冷启动都读到旧 ts，
+// 再走 pageshow 自动升级 reload（弱网下预取又常失败）→ 表现为每次打开都刷一遍。
+// 现在落一份 index.ts 哨兵（值 = 该份 index.html 里 data-build-ts 的 epoch 毫秒），
+// 与 version.json 的 ts 同量纲比较，命中即不下载，真有新版才下整包。
+const IDX_TS_KEY = './index.ts';
 const NAV_JUDGE_TIMEOUT = 1500; // 导航判定（读缓存/校验）硬上限，超时先给占位页
+// 从完整 index.html 文本里取构建戳（build 时注入的 __BUILD_TS__ → data-build-ts）
+function stampFromHtml(text) {
+  const m = /data-build-ts="(\d+)"/.exec(String(text || ''));
+  return m ? (parseInt(m[1], 10) || 0) : 0;
+}
+function markIndexTs(c, ts) {
+  if (!c || !ts) return Promise.resolve(false);
+  return c.put(IDX_TS_KEY, new Response(String(ts), {
+    headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }
+  })).catch(() => false);
+}
+function readIndexTs(c) {
+  if (!c) return Promise.resolve(0);
+  return c.match(IDX_TS_KEY)
+    .then((m) => (m ? m.text().catch(() => '') : ''))
+    .then((t) => Number(String(t).trim()) || 0)
+    .catch(() => 0);
+}
 function markIndexOk(c, stamp) {
   if (!c) return Promise.resolve(false);
   return c.put(IDX_OK_KEY, new Response(String(stamp || CACHE), {
@@ -150,6 +176,7 @@ function fetchAndStore(c, url) {
     const cc = c || (await caches.open(CACHE));
     await cc.put('./index.html', res.clone()).catch(() => {});
     await markIndexOk(cc, CACHE);
+    await markIndexTs(cc, stampFromHtml(t));
     const cls = await self.clients.matchAll({ type: 'window' }).catch(() => []);
     (cls || []).forEach((cl) => { try { cl.postMessage({ type: 'BOOT_READY' }); } catch (x) {} });
     return 'fresh';
@@ -163,12 +190,20 @@ async function refreshIndexIfNewer(hit) {
   try {
     const c = await caches.open(CACHE).catch(() => null);
     if (!c) return 'skip';
-    const cur = buildStampOf(CACHE);
     if (!hit) return fetchAndStore(c, './index.html');
     const v = await fetchWithTimeout('./version.json?ts=' + Date.now(), NETWORK_TIMEOUT)
       .then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
-    const ts = v && Number(v.ts) || 0;
-    if (!ts || ts <= cur) return 'skip';
+    const ts = (v && Number(v.ts)) || 0;
+    if (!ts) return 'skip';
+    let cur = await readIndexTs(c);
+    if (!cur) {
+      // 老缓存（本版之前写入，没 index.ts 哨兵）：只读一次整份解析 data-build-ts 并补落，
+      // 之后导航判定与后台刷新都不再读 4.8MB 大文件。
+      const t = await hit.clone().text().catch(() => '');
+      cur = stampFromHtml(t);
+      if (cur) await markIndexTs(c, cur);
+    }
+    if (cur && ts <= cur) return 'skip';
     return fetchAndStore(c, './index.html');
   } catch (e) { return 'skip'; }
 }
@@ -188,7 +223,7 @@ self.addEventListener('install', (e) => {
             if (isIndexUrl(url)) {
               return res.clone().text().then((t) => {
                 if (!isCompleteHtml(t)) return undefined;
-                return c.put(url, res).then(() => markIndexOk(c, CACHE));
+                return c.put(url, res).then(() => Promise.all([markIndexOk(c, CACHE), markIndexTs(c, stampFromHtml(t))]));
               });
             }
             return c.put(url, res);
@@ -253,8 +288,10 @@ self.addEventListener('activate', (e) => {
                 const t = pair[0];
                 if (isCompleteHtml(t)) {
                   // FIX 2026-11-29：启动时一次性补落哨兵，之后导航不再读整份大文件
-                  if (pair[1] !== CACHE) return markIndexOk(c, CACHE);
-                  return undefined;
+                  // FIX 2026-11-30：顺带补 index.ts 构建戳（老缓存升级后的首次自愈）
+                  const tsFix = markIndexTs(c, stampFromHtml(t));
+                  if (pair[1] !== CACHE) return Promise.all([markIndexOk(c, CACHE), tsFix]);
+                  return tsFix;
                 }
                 // v3.26.x #136：残缺体删除后先用抢救的完整旧版顶上（离线不留空窗）
                 return c.delete('./index.html').catch(() => {}).then(() => {
@@ -269,7 +306,7 @@ self.addEventListener('activate', (e) => {
                 // v3.26.x #134：补写前同样校验完整性，截断体不进缓存
                 return res.clone().text().then((t) => {
                   if (!isCompleteHtml(t)) return undefined;
-                  return c.put('./index.html', res).then(() => markIndexOk(c, CACHE));
+                  return c.put('./index.html', res).then(() => Promise.all([markIndexOk(c, CACHE), markIndexTs(c, stampFromHtml(t))]));
                 });
               }
             }).catch(() => {}));
@@ -297,6 +334,7 @@ self.addEventListener('message', (e) => {
   // 仍可能超时回退旧缓存，用户永远卡在旧版（GitHub Pages 国内访问慢的根因场景）。
   if (data.type !== 'PRECACHE_NOW') return;
   const urls = Array.isArray(data.urls) ? data.urls : ['./index.html'];
+  let idxOk = false; // 只以 index.html 是否真正落盘为准（version.json 失败不影响 reload 拿新版）
   caches.open(CACHE).then((c) =>
     Promise.allSettled(urls.map((u) =>
       // v3.26.x #157：index.html 用长超时——PRECACHE_NOW 是「刷新使用新版」的落盘通道，
@@ -308,7 +346,7 @@ self.addEventListener('message', (e) => {
           if (isIndexUrl(u)) {
             return res.clone().text().then((t) => {
               if (!isCompleteHtml(t)) return false;
-              c.put(u, res); return true;
+              return c.put(u, res).then(() => markIndexTs(c, stampFromHtml(t))).then(() => { idxOk = true; return true; });
             });
           }
           c.put(u, res); return true;
@@ -316,11 +354,14 @@ self.addEventListener('message', (e) => {
         return false;
       })
     ))
-  ).then(() => {
-    // 无论成功与否都回执，页面有超时兜底；网络再差也要让刷新流程能继续
-    try { if (e.source && e.source.postMessage) e.source.postMessage({ type: 'PRECACHE_DONE' }); } catch (x) {}
+  ).then((results) => {
+    // 回执带 ok：index.html 真正落盘成功才 ok=true。页面据此决定「reload 拿新版」还是
+    // 「留在原地弹更新条」——弱网下预取没成功就 reload，只会再次命中旧缓存（反复刷新）。
+    const ok = idxOk && Array.isArray(results) && results.length > 0 &&
+      results.every((r) => r && r.status === 'fulfilled');
+    try { if (e.source && e.source.postMessage) e.source.postMessage({ type: 'PRECACHE_DONE', ok: ok }); } catch (x) {}
   }).catch(() => {
-    try { if (e.source && e.source.postMessage) e.source.postMessage({ type: 'PRECACHE_DONE' }); } catch (x) {}
+    try { if (e.source && e.source.postMessage) e.source.postMessage({ type: 'PRECACHE_DONE', ok: false }); } catch (x) {}
   });
 });
 
@@ -435,6 +476,9 @@ self.addEventListener('fetch', (e) => {
                 // 墙/超时，vivo+Chrome #136 现场实测 version.json 拉取失败）时导航兜底落空，
                 // Chrome 错误页顶头就是站点 mochi 字母图标，用户看到「单独 mochi 字母图、进不去」。
                 caches.open(CACHE).then((c) => c.put('./index.html', res.clone()));
+                // FIX 2026-11-30：同步落 index.ts 构建戳（与 version.json 同量纲），
+                // 下次导航的版本比对才成立（详见 refreshIndexIfNewer 注释）
+                caches.open(CACHE).then((c) => markIndexTs(c, stampFromHtml(t))).catch(() => {});
                 return res;
               }
               throw new Error('truncated-html');

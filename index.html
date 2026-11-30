@@ -8933,9 +8933,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1795953840227">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1796040614380">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-29 20:04<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-30 20:10<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -83326,13 +83326,24 @@ try { location.reload(); } catch (e) {}
 try {
 if (navigator.serviceWorker && navigator.serviceWorker.controller) {
 let done = false;
+const finish = function (ok) {
+if (done) return;
+done = true;
+if (_prMsg) {
+try { navigator.serviceWorker.removeEventListener('message', _prMsg); } catch (err) {}
+_prMsg = null;
+}
+if (auto && ok !== true) { showVerBar(autoTs); return; }
+if (!auto && ok !== true) { try { toast('网络较慢，正在后台继续下载新版，稍后会提示'); } catch (e) {} }
+doReload();
+};
 if (_prMsg) navigator.serviceWorker.removeEventListener('message', _prMsg);
 _prMsg = function (e) {
-if (e.data && e.data.type === 'PRECACHE_DONE') { done = true; doReload(); }
+if (e.data && e.data.type === 'PRECACHE_DONE') finish(e.data.ok === true);
 };
 navigator.serviceWorker.addEventListener('message', _prMsg);
 navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE_NOW', urls: ['./index.html', './version.json'] });
-setTimeout(function () { if (!done) doReload(); }, 2500); // 兜底：SW 预取异常也刷新
+setTimeout(function () { finish(false); }, auto ? 12000 : 6000); // 兜底：SW 预取异常也给出结论
 } else {
 doReload();
 }
@@ -83531,13 +83542,49 @@ if (!ts || isNaN(ts) || ts > localTs) showVerBar(ts);
 });
 }
 const AUTO_UPGRADE_KEY = 'xy-home-v2:auto-upgrade-session';
+const AUTO_UPGRADE_TS_KEY = 'xy-home-v2:auto-upgrade-ts';
+const AUTO_UPGRADE_BUDGET_KEY = 'xy-home-v2:auto-upgrade-budget';
+function autoUpgradeTried(autoTs) {
+try {
+const raw = localStorage.getItem(AUTO_UPGRADE_TS_KEY);
+if (!raw) return false;
+const o = JSON.parse(raw) || {};
+if (!o.ts || Number(o.ts) < Number(autoTs)) return false;
+return (Date.now() - (Number(o.t) || 0)) < 21600000;
+} catch (e) { return false; }
+}
+function markAutoUpgradeTried(autoTs) {
+try { localStorage.setItem(AUTO_UPGRADE_TS_KEY, JSON.stringify({ ts: Number(autoTs) || 0, t: Date.now() })); } catch (e) {}
+}
+function autoReloadBudgetOk() {
+try {
+const raw = sessionStorage.getItem(AUTO_UPGRADE_BUDGET_KEY);
+if (!raw) return true;
+const o = JSON.parse(raw) || {};
+if (Date.now() - (Number(o.t) || 0) > 600000) return true;
+return (Number(o.n) || 0) < 2;
+} catch (e) { return true; }
+}
+function bumpAutoReloadBudget() {
+try {
+const now = Date.now();
+let o = {};
+try { o = JSON.parse(sessionStorage.getItem(AUTO_UPGRADE_BUDGET_KEY) || '{}') || {}; } catch (x) { o = {}; }
+const n = (now - (Number(o.t) || 0) <= 600000) ? (Number(o.n) || 0) : 0;
+sessionStorage.setItem(AUTO_UPGRADE_BUDGET_KEY, JSON.stringify({ t: now, n: n + 1 }));
+} catch (e) {}
+}
 function tryAutoUpgrade(autoTs) {
+if (!Number(autoTs)) return false;
+if (autoUpgradeTried(autoTs) || !autoReloadBudgetOk()) return false;
 try {
 if (sessionStorage.getItem(AUTO_UPGRADE_KEY)) return false;
 sessionStorage.setItem(AUTO_UPGRADE_KEY, String(Date.now()));
 } catch (e) { return false; }
 if (navigator.serviceWorker && navigator.serviceWorker.controller) {
 if (!autoReloadAllowed()) return false;
+markAutoUpgradeTried(autoTs);
+bumpAutoReloadBudget();
 refreshNow(true, autoTs);
 return true;
 }
@@ -86283,7 +86330,8 @@ bindBtn();
 window.mochiNetSpeed = startSpeedTest;
 })();
 } catch (__e) { try { console.error("[JS] net-speed.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
-(function () { try {
+</script>
+<script>(function () { try {
 (function () {
 let isMobile = false, isTablet = false, isIOS = false;
 try {
@@ -87934,4 +87982,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mx1sjo0z -->
+<!-- __MOCHI_EOF__ mx387je4 -->
