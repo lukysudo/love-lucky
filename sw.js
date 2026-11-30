@@ -6,8 +6,8 @@
 // 会一直显示「正在安装」永不完成（WebAPK 安装要经 SW 拉 start_url/图标）。
 // 现在每个请求最多等 NETWORK_TIMEOUT 毫秒，超时立即回退缓存（没缓存则快速
 // 失败），SW 最迟约 10 秒内必然激活，安装/加载都不再无限挂起。
-const CACHE = 'mochi-mx39bfo0';
-const BUILD_INFO = '部署于 2026-11-30 20:41';
+const CACHE = 'mochi-mx39y7vi';
+const BUILD_INFO = '部署于 2026-11-30 20:58';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 // v3.10.x：网络优先超时从 8000 → 3500ms。GitHub Pages 国内访问经常 >8s，
 // 原 8s 超时导致手机端 fetch 频繁超时 → 回退 SW 缓存旧 index.html → 用户永远
@@ -441,18 +441,36 @@ self.addEventListener('fetch', (e) => {
         if (m && !/text\/html/i.test(String((m.headers && m.headers.get('content-type')) || 'text/html'))) m = null;
         if (!m) return null;
         e.waitUntil(
-          fetchWithTimeout(req, INDEX_NETWORK_TIMEOUT).then((res) => {
-            if (res && res.ok) {
+          // FIX 2026-11-30c：原先每次导航都后台拉 4.85MB index——每月开几十次
+          // 就是几百 MB 流量/电量。先花几百字节读 version.json + index.ts，
+          // 版本没变直接跳过；只有真有新部署才下整包。
+          (function () {
+            const curTsP = readIndexTs(c);
+            const verTsP = fetchWithTimeout('./version.json?sw=' + Date.now(), 5000)
+              .then((r) => (r && r.ok ? r.json() : null))
+              .then((d) => Number(d && d.ts) || 0)
+              .catch(() => 0);
+            return Promise.all([curTsP, verTsP]).then((pair) => {
+              const curTs = pair[0], verTs = pair[1];
+              if (verTs && curTs && verTs <= curTs) return undefined; // 已是最新，省一次整包
+              return fetchWithTimeout(req, INDEX_NETWORK_TIMEOUT).then((res) => {
+                if (res && res.ok) {
               // 后台刷新体同样必须过 #134 完整性校验才落 canonical 键（第 6 写点）
               return res.clone().text().then((t) => {
                 if (!isCompleteHtml(t)) return undefined;
-                const copy = res.clone();
-                caches.open(CACHE).then((c) => c.put('./index.html', copy));
-                return res;
+                // FIX 2026-11-30c：CDN 边界未同步时会返回旧版 index——后台写缓存前
+                // 比对构建戳，旧内容绝不覆盖已落盘的新版（否则手动刷新刚成功又被顶回旧版）。
+                const nt = stampFromHtml(t);
+                return caches.open(CACHE).then((c) => readIndexTs(c).then((cur) => {
+                  if (nt && Number(cur) > nt) return res;
+                  return c.put('./index.html', res.clone()).then(() => markIndexTs(c, nt)).then(() => res);
+                })).catch(() => res);
               }).catch(() => {});
-            }
-            return undefined;
-          }).catch(() => {})
+                }
+                return undefined;
+              }).catch(() => {});
+            }).catch(() => {});
+          })()
         );
         return m;
       }).catch(() => null)

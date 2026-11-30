@@ -8933,9 +8933,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1796042475792">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1796043538782">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-30 20:41<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-30 20:58<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -83318,16 +83318,18 @@ return !_userActTs;
 }
 window.__pwaAutoUpgradeTest = { allowed: function () { return autoReloadAllowed(); } };
 let _prMsg = null;
-function pagePrecacheThenReload() {
+function pagePrecacheThenReload(ackTs) {
 var barTxt = document.querySelector('#ver-update-bar .vub-txt');
 var setTxt = function (s) { if (barTxt) barTxt.textContent = s; };
-var fail = function () {
-setTxt('网络较慢，新版没下完，稍后再点一次');
-try { toast('新版下载没完成，请稍后再点一次刷新'); } catch (e) {}
+var fail = function (msg) {
+setTxt(msg || '网络较慢，新版没下完，稍后再点一次');
+try { toast(msg || '新版下载没完成，请稍后再点一次刷新'); } catch (e) {}
 };
+var curTs = 0;
+try { curTs = Number(document.getElementById('splash-ver').getAttribute('data-build-ts')) || 0; } catch (e) {}
 var xhr = new XMLHttpRequest();
 xhr.open('GET', './index.html?fresh=' + Date.now(), true);
-xhr.timeout = 60000;
+xhr.timeout = 120000;
 xhr.onprogress = function (ev) {
 if (ev && ev.lengthComputable && ev.total > 0) setTxt('正在下载新版 ' + Math.round(ev.loaded / ev.total * 100) + '%');
 else setTxt('正在下载新版…');
@@ -83339,23 +83341,38 @@ if (text.length < 500000 || text.indexOf('__MOCHI_EOF__') < 0) { fail(); return;
 var ts = 0;
 var m = /data-build-ts="(\d+)"/.exec(text);
 if (m) ts = Number(m[1]) || 0;
+if (ts && curTs && ts <= curTs) { fail('线上文件还没同步完成，稍后再点一次'); return; }
 var mkHtml = function () {
 return new Response(text, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 };
+if (!window.caches) { fail(); return; }
+var hereDir = location.pathname.replace(/[^/]*$/, '');
+var anyOk = false;
+var eligible = 0;
 caches.keys().then(function (keys) {
 var jobs = keys.filter(function (k) { return k.indexOf('mochi-') === 0; }).map(function (k) {
 return caches.open(k).then(function (c) {
+return c.keys().then(function (reqs) {
+var sameDir = reqs.some(function (r) {
+try { return new URL(r.url).pathname.replace(/[^/]*$/, '') === hereDir; } catch (e) { return false; }
+});
+if (!sameDir) return 0;
+eligible++;
 return c.put('./index.html', mkHtml()).then(function () {
 return c.put('./index.ok', new Response(k, { headers: { 'Content-Type': 'text/plain' } }));
 }).then(function () {
 if (ts) return c.put('./index.ts', new Response(String(ts), { headers: { 'Content-Type': 'text/plain' } }));
+}).then(function () { anyOk = true; return 1; });
 });
-}).catch(function () {});
+}).catch(function () { return 0; });
 });
-return Promise.all(jobs);
+return Promise.all(jobs).then(function () {
+if (!anyOk && eligible > 0) throw new Error('cache-write-failed');
+});
 }).then(function () {
+if (ackTs) { try { verMarkAck(ackTs); } catch (e) {} }
 try { location.reload(); } catch (e) { fail(); }
-}).catch(fail);
+}).catch(function () { fail('缓存写入失败，请清理一点空间后再点一次'); });
 };
 xhr.onerror = fail;
 xhr.ontimeout = fail;
@@ -83366,7 +83383,7 @@ const doReload = function () {
 if (auto && !autoReloadAllowed()) { showVerBar(autoTs); return; }
 try { location.reload(); } catch (e) {}
 };
-if (!auto) { pagePrecacheThenReload(); return; }
+if (!auto) { pagePrecacheThenReload(autoTs); return; }
 try {
 if (navigator.serviceWorker && navigator.serviceWorker.controller) {
 let done = false;
@@ -83415,10 +83432,10 @@ function verLsGet(k) { try { return localStorage.getItem(k); } catch (e) { retur
 function verLsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function verMarkNotify(onlineTs) {
 const n = Number(onlineTs);
-verLsSet(VER_NOTIFY_KEY, (n > 0 ? n : 0) + '|' + Date.now());
+try { sessionStorage.setItem(VER_NOTIFY_KEY, (n > 0 ? n : 0) + '|' + Date.now()); } catch (e) {}
 }
 function verSeen(onlineTs) {
-const last = verLsGet(VER_NOTIFY_KEY);
+const last = (function () { try { return sessionStorage.getItem(VER_NOTIFY_KEY); } catch (e) { return null; } })();
 if (!last) return false;
 const n = Number(onlineTs);
 if (!n || isNaN(n)) return true;
@@ -83440,7 +83457,7 @@ const barEl = document.getElementById('ver-update-bar');
 if (!barEl) { toast('已检测到新版本，刷新页面即可更新'); return; }
 barEl.hidden = false;
 const actEl = document.getElementById('ver-update-refresh');
-if (actEl) actEl.onclick = function () { verMarkAck(onlineTs); refreshNow(); };
+if (actEl) actEl.onclick = function () { refreshNow(false, onlineTs); };
 const closeBtn = document.getElementById('ver-update-close');
 if (closeBtn) closeBtn.onclick = function () { verMarkAck(onlineTs); barEl.hidden = true; };
 }
@@ -88026,4 +88043,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mx39bfo0 -->
+<!-- __MOCHI_EOF__ mx39y7vi -->
