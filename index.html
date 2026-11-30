@@ -8933,9 +8933,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1796040614380">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1796042475792">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-30 20:10<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-11-30 20:41<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -83318,11 +83318,55 @@ return !_userActTs;
 }
 window.__pwaAutoUpgradeTest = { allowed: function () { return autoReloadAllowed(); } };
 let _prMsg = null;
+function pagePrecacheThenReload() {
+var barTxt = document.querySelector('#ver-update-bar .vub-txt');
+var setTxt = function (s) { if (barTxt) barTxt.textContent = s; };
+var fail = function () {
+setTxt('网络较慢，新版没下完，稍后再点一次');
+try { toast('新版下载没完成，请稍后再点一次刷新'); } catch (e) {}
+};
+var xhr = new XMLHttpRequest();
+xhr.open('GET', './index.html?fresh=' + Date.now(), true);
+xhr.timeout = 60000;
+xhr.onprogress = function (ev) {
+if (ev && ev.lengthComputable && ev.total > 0) setTxt('正在下载新版 ' + Math.round(ev.loaded / ev.total * 100) + '%');
+else setTxt('正在下载新版…');
+};
+xhr.onload = function () {
+if (xhr.status !== 200) { fail(); return; }
+var text = xhr.responseText || '';
+if (text.length < 500000 || text.indexOf('__MOCHI_EOF__') < 0) { fail(); return; }
+var ts = 0;
+var m = /data-build-ts="(\d+)"/.exec(text);
+if (m) ts = Number(m[1]) || 0;
+var mkHtml = function () {
+return new Response(text, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+};
+caches.keys().then(function (keys) {
+var jobs = keys.filter(function (k) { return k.indexOf('mochi-') === 0; }).map(function (k) {
+return caches.open(k).then(function (c) {
+return c.put('./index.html', mkHtml()).then(function () {
+return c.put('./index.ok', new Response(k, { headers: { 'Content-Type': 'text/plain' } }));
+}).then(function () {
+if (ts) return c.put('./index.ts', new Response(String(ts), { headers: { 'Content-Type': 'text/plain' } }));
+});
+}).catch(function () {});
+});
+return Promise.all(jobs);
+}).then(function () {
+try { location.reload(); } catch (e) { fail(); }
+}).catch(fail);
+};
+xhr.onerror = fail;
+xhr.ontimeout = fail;
+try { xhr.send(); } catch (e) { fail(); }
+}
 function refreshNow(auto, autoTs) {
 const doReload = function () {
 if (auto && !autoReloadAllowed()) { showVerBar(autoTs); return; }
 try { location.reload(); } catch (e) {}
 };
+if (!auto) { pagePrecacheThenReload(); return; }
 try {
 if (navigator.serviceWorker && navigator.serviceWorker.controller) {
 let done = false;
@@ -87982,4 +88026,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mx387je4 -->
+<!-- __MOCHI_EOF__ mx39bfo0 -->
