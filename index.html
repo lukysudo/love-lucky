@@ -3861,6 +3861,10 @@ background:transparent; color:#bbb; font-size:11px; cursor:pointer; padding:0;
 display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
 .div-switch-row .div-switch-t { font-size:13px; font-weight:600; color:var(--ink); }
+.div-prob-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.div-prob-range { width:100%; margin:12px 0 2px; }
+.div-prob-note { font-size:11px; line-height:1.6; color:#999; margin-top:8px; }
+[data-theme="dark"] .div-prob-note { color:#8a8a90; }
 .div-switch { position:relative; width:44px; height:26px; flex-shrink:0; }
 .div-switch input {
 position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:2;
@@ -8989,9 +8993,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797340999179">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797342830132">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-15 21:23<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-15 21:53<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -11109,6 +11113,12 @@ animation: ppSpot 1.7s ease-in-out;
             <div class="gs-sub" id="qs-diag" style="color:var(--muted,#888)">链路自检中…</div>
             <div class="gs-sub">开启后联系人回复按「拼字概率」随机变成拼字：从词典（系统预设字卡→词典，语录/词库/常用词全部分组都可抽，可逐张关闭）抽字卡整卡，效果举例：命中拼字时 TA 会连着发几条词典里的短句（如「想你了」「晚安哦」），像打字很快连着发消息一样。<br>发送形态：单气泡拼字为主，「多回复逐卡连发」开着时每次命中另按 20% 小概率变成逐条连发；「多回复逐卡连发」关＝不能连发（只发单气泡拼字）。<br>· 「单气泡拼字」＝几张字卡用空格拼成【一条】消息发在一个气泡里（如「今天也要好好爱自己 晚安」），气泡下 tag 是「词典」（全是长句时）或「词典拼字」（含短卡时）；<br>· 「多回复逐卡连发」＝每张字卡单独一条气泡一条一条发出来，每条气泡下 tag 是「词典逐卡连发」；连发条数跟随上方「每条消息使用多字卡回复」的最少/最多条数（默认 2~5 条）；<br>· 「逐卡连发不受条数限制」默认关＝连发条数按「回复条数最多」截断（默认最多 2 条）；打开＝连发条数不受「回复条数最多」约束（想连发 5 条就发 5 条）。<br>两个形态都能在没开「多字卡回复」的情况下触发；两个形态开关都关时兜底发单气泡拼字。开启「混用自定义字卡」时你的字卡库文本也会进抽卡池（可能把你的普通字卡抽去拼字，默认开）。概率 0 = 不触发</div>
           </div>
+          <!-- v3.68.x（2026-12-15）：梦角收藏字卡入库概率（聊天基础值；信件按 4 倍，封顶 100） -->
+          <div class="gs-title">梦角收藏字卡（摘句入库）</div>
+          <div class="set-group glass">
+            <div class="gs-row"><span>摘句收藏概率</span><div class="stepper" data-k="tc-collect-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="tc-collect-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-sub">TA 在聊天里从你说的话中摘一句、写进「字卡库 → 梦角收藏库」的概率（默认 12%）；信件内容更长，按本值的 4 倍摘（封顶 100%）。调到 0 = 不再收藏；调高 = 收得更勤，同时 TA 按随机概率划掉旧卡的机会也会变多。</div>
+          </div>
           <div class="gs-title">梦角自由造句（截字重造句）</div>
           <div class="set-group glass">
             <div class="gs-row"><span>梦角自由造句</span><label class="toggle"><input type="checkbox" id="mjf-en"><span class="tk"></span></label></div>
@@ -11949,6 +11959,16 @@ animation: ppSpot 1.7s ease-in-out;
             <span class="div-switch-t">抽完自动发到聊天</span>
             <span class="div-switch"><input type="checkbox" id="div-auto-send"><span class="div-switch-knob"></span></span>
           </label>
+        </div>
+
+        <!-- v3.68.x（2026-12-15）：梦角自主抽牌概率——TA 定时掷签把塔罗发进聊天的概率 -->
+        <div class="div-card glass" style="margin-top:14px">
+          <div class="div-prob-row">
+            <span class="div-switch-t">梦角自主抽牌概率</span>
+            <span class="tc-prob-val" id="div-ta-prob-val">50%</span>
+          </div>
+          <input type="range" id="div-ta-prob" class="tc-range div-prob-range" min="0" max="100" step="1" value="50">
+          <div class="div-prob-note">TA 每 1~2 分钟掷一次，按该概率自己抽牌并发到聊天；0 = 关闭，100 = 几乎每轮都抽。</div>
         </div>
 
         <button class="div-draw" id="div-draw">
@@ -42694,6 +42714,7 @@ const DEFAULTS = {
 'py-en': 1, 'py-prob': 50, 'py-min': 2, 'py-max': 5,
 'csp-cust': 50,
 'qs-en': 1, 'qs-prob': 25, 'qs-cc': 1, 'qs-one': 1, 'qs-multi': 1, 'qs-noLimit': 0,
+'tc-collect-prob': 12,
 'mjf-en': 0, 'mjf-prob': 20, 'mjf-style': 1,
 'mjf-src-cc': 1, 'mjf-src-def': 1, 'mjf-src-dict': 1,
 'mjf-w-cc': 50, 'mjf-w-def': 25, 'mjf-w-dict': 25,
@@ -47556,6 +47577,7 @@ if (phonePage) phonePage.hidden = false;
 function renderHistOnOpen() {
 try { renderHistory(); } catch (e) {}
 try { syncAutoToggle(); } catch (e) {}
+try { syncTaDivineProbUI(); } catch (e) {}
 }
 renderHistOnOpen();
 document.addEventListener('contact-switched', renderHistOnOpen);
@@ -47616,12 +47638,50 @@ try { window.showDeskPopup({ text: '我替你抽了 ' + cards.length + ' 张塔�
 }
 return false;
 };
+function taDivineProb() {
+try {
+const st = window.activeStore ? window.activeStore() : store;
+const raw = st ? st.get('ta-divine-prob') : null;
+const n = Number(raw);
+if (raw === null || raw === undefined || raw === '' || isNaN(n)) return 50;
+return Math.max(0, Math.min(100, n));
+} catch (e) { return 50; }
+}
+window.taDivineProbGet = taDivineProb;
+window.taDivineProbSet = function (v) {
+try {
+const st = window.activeStore ? window.activeStore() : store;
+if (st) st.set('ta-divine-prob', String(Math.max(0, Math.min(100, Number(v) || 0))));
+} catch (e) {}
+};
+function syncTaDivineProbUI() {
+const el = document.getElementById('div-ta-prob');
+const lb = document.getElementById('div-ta-prob-val');
+if (!el) return;
+const p = Math.round(taDivineProb());
+el.value = String(p);
+if (lb) lb.textContent = p + '%';
+}
+(function bindTaDivineProb() {
+const el = document.getElementById('div-ta-prob');
+if (!el) return;
+el.addEventListener('input', function () {
+const p = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));
+window.taDivineProbSet(p);
+const lb = document.getElementById('div-ta-prob-val');
+if (lb) lb.textContent = p + '%';
+});
+el.addEventListener('change', syncTaDivineProbUI);
+syncTaDivineProbUI();
+document.addEventListener('contact-switched', function () { setTimeout(syncTaDivineProbUI, 0); setTimeout(syncTaDivineProbUI, 400); });
+document.addEventListener('mochi-restore-done', syncTaDivineProbUI);
+})();
 (function taDivineLoop() {
 const tick = function () {
 try {
 if (window.__mochiDataReady && !document.hidden) {
 const cid = window.__activeCid || 'default';
-if (Math.random() < Math.random()) window.taDivineSend({ auto: true });
+if (Math.random() * 100 < taDivineProb()) window.taDivineSend({ auto: true });
 if ((window.__activeCid || 'default') !== cid) { /* 已切桌面，本条忽略 */ }
 }
 } catch (e) {}
@@ -53949,7 +54009,14 @@ return pre + a + (pre.charAt(pre.length - 1) === '「' ? '」' : '');
 }
 window.taCollectExcerpt = function (kind, text) {
 try {
-const prob = kind === '信件' ? 55 : 12;
+let base = 12;
+try {
+const rc = window.replyCfg ? window.replyCfg() : null;
+if (rc && rc['tc-collect-prob'] !== undefined && !isNaN(Number(rc['tc-collect-prob']))) base = Number(rc['tc-collect-prob']);
+} catch (e) {}
+base = Math.max(0, Math.min(100, base));
+const prob = kind === '信件' ? Math.min(100, base * 4) : base;
+if (prob <= 0) return null;
 if (Math.random() * 100 >= prob) return null;
 const t = tcCompose(text);
 if (!t) return null;
@@ -88989,4 +89056,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxoqfaq3 -->
+<!-- __MOCHI_EOF__ mxorijhw -->
