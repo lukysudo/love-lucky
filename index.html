@@ -6720,6 +6720,21 @@ padding:max(env(safe-area-inset-top, 0px), 22px) 18px max(env(safe-area-inset-bo
 .arc-drop.on { background:rgba(91,143,249,.16); color:#3a7fd5; font-weight:600; }
 [data-theme="dark"] .arc-drop.on { color:#8fb8ff; }
 .au-bag-row .au-send-btn { display:inline-block; margin-left:6px; padding:2px 10px; font-size:11px; }
+.msg-tarot-card { width: min(280px, 84vw); padding: 18px 16px 14px; border-radius: 20px; box-sizing: border-box; background: #fff; border: 1px solid rgba(0,0,0,.06); box-shadow: 0 6px 20px rgba(0,0,0,.05); }
+.msg-tarot-head { font-size: 11px; letter-spacing: 1px; color: #b0b0b5; margin-bottom: 10px; }
+.msg-tarot-list { display: flex; flex-direction: column; gap: 10px; }
+.msg-tarot-item { display: flex; align-items: flex-start; gap: 10px; }
+.msg-tarot-ico { flex: 0 0 auto; width: 34px; height: 44px; border-radius: 9px; background: #f2f2f5; display: flex; align-items: center; justify-content: center; color: #111; }
+.msg-tarot-ico svg { width: 18px; height: 18px; }
+.msg-tarot-body { flex: 1 1 auto; min-width: 0; }
+.msg-tarot-name { font-size: 13px; font-weight: 600; color: #111; letter-spacing: .5px; }
+.msg-tarot-mean { font-size: 12px; color: #8a8a8a; line-height: 1.6; margin-top: 3px; }
+.msg-tarot-sum { font-size: 12px; color: #6f6f75; line-height: 1.7; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,.08); }
+[data-theme="dark"] .msg-tarot-card { background: #1c1c1e; border-color: rgba(255,255,255,.08); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+[data-theme="dark"] .msg-tarot-ico { background: rgba(255,255,255,.08); color: #f2f2f2; }
+[data-theme="dark"] .msg-tarot-name { color: #f2f2f2; }
+[data-theme="dark"] .msg-tarot-mean { color: #98989e; }
+[data-theme="dark"] .msg-tarot-sum { color: #b8b8bf; border-top-color: rgba(255,255,255,.12); }
 .msg-gift { align-self: center; width: 100%; display: flex; justify-content: center; margin: 8px 0; }
 .msg-gift-card {
 width: min(260px, 80vw); padding: 22px 18px 14px; border-radius: 20px; box-sizing: border-box;
@@ -6737,6 +6752,17 @@ background: #f2f2f5; font-size: 42px;
 .msg-gift-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
 .mg-side { font-size: 11px; color: #b5b5b5; letter-spacing: 0.5px; }
 .msg-gift-price { font-size: 11px; color: #c8c8c8; letter-spacing: 0.3px; }
+.msg-gift-accept-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+.msg-gift-pending { font-size: 11px; color: #b0b0b5; letter-spacing: 0.5px; }
+.msg-gift-accept {
+appearance: none; border: none; cursor: pointer; padding: 7px 18px; border-radius: 999px;
+background: #111; color: #fff; font-size: 12px; letter-spacing: 1px; line-height: 1;
+transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.msg-gift-accept:active { transform: scale(0.95); opacity: 0.85; }
+.msg-gift-done { font-size: 11px; color: #b0b0b5; letter-spacing: 0.5px; }
+[data-theme="dark"] .msg-gift-accept { background: #f2f2f2; color: #111; }
+[data-theme="dark"] .msg-gift-pending, [data-theme="dark"] .msg-gift-done { color: #7d7d85; }
 .market-body { width:100%; padding: 0 0 90px; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
 .market-hero {
 margin: 14px 14px 4px; padding: 26px 22px 22px; border-radius: 22px;
@@ -8963,9 +8989,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797337518154">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797340316530">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-15 20:25<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-15 21:11<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -30198,6 +30224,74 @@ im.replaceWith(ph);
 });
 });
 }
+function giftStatusOf(rec) { return (rec && rec.giftStatus) ? rec.giftStatus : 'accepted'; }
+function giftCardHtml(rec, idx) {
+const gc = ((window.GIFT_CAT_COLOR || {})[rec.giftCat]) || '#f2f2f5';
+const sideTxt = rec.side === 'out' ? '我 送出' : (chatPartnerName() + ' 送来');
+const st = giftStatusOf(rec);
+let row = '';
+if (st === 'pending') {
+row = rec.side === 'in'
+? '<div class="msg-gift-accept-row"><span class="msg-gift-pending">待你收下</span><button type="button" class="msg-gift-accept" onclick="window.chatGiftAccept(' + idx + ')">接受</button></div>'
+: '<div class="msg-gift-accept-row"><span class="msg-gift-pending">等 TA 收下…</span></div>';
+} else if (rec.giftAcceptedTs) {
+row = '<div class="msg-gift-accept-row"><span class="msg-gift-done">已收下</span></div>';
+}
+return '<div class="msg-gift-card">' +
+'<div class="msg-gift-emoji" style="background:' + escTxt(gc) + '">' + (rec.giftImg ? '<img class="msg-gift-img" src="' + escTxt(rec.giftImg) + '" alt="" loading="lazy" decoding="async">' : escTxt(rec.giftEmoji || '\uD83C\uDF81')) + '</div>' +
+'<div class="msg-gift-name">' + escTxt(rec.giftName || '礼物') + '</div>' +
+'<div class="msg-gift-divider"></div>' +
+'<div class="msg-gift-wish">\u201C' + escTxt(rec.giftWish || '心意') + '\u201D</div>' +
+row +
+'<div class="msg-gift-foot"><span class="mg-side">' + escTxt(sideTxt) + '</span>' +
+'<span class="msg-gift-price">\u00A5' + escTxt(Number(rec.giftPrice || 0).toFixed(2)) + '</span></div>' +
+favHeartHtml(rec) +
+'</div>';
+}
+window.chatGiftAccept = function (idx, byTa, silent) {
+const rec = msgs[idx];
+if (!rec || rec.special !== 'gift') return false;
+if (giftStatusOf(rec) === 'accepted') return false;
+rec.giftStatus = 'accepted';
+rec.giftAcceptedTs = Date.now();
+if (rec.side === 'in' && window.giftBoxAddReceived) {
+try { window.giftBoxAddReceived(rec); } catch (e) {}
+} else if (rec.side === 'out' && window.giftBoxAddSent) {
+try { window.giftBoxAddSent(rec); } catch (e) {}
+}
+try { saveMsgs(); saveMsgsNow(); } catch (e) {}
+try {
+const el = body.querySelector('.msg-gift[data-idx="' + idx + '"]');
+if (el) el.innerHTML = giftCardHtml(rec, idx);
+} catch (e) {}
+if (!silent) {
+if (byTa) { try { addIn('收下了，我很喜欢，谢谢。'); } catch (e) {} }
+else { try { toast('已收下，收进心意柜了'); } catch (e) {} }
+}
+return true;
+};
+window.chatGiftAutoAcceptByTs = function (ts) {
+if (!ts) return false;
+for (let i = msgs.length - 1; i >= 0; i--) {
+const r = msgs[i];
+if (r && r.special === 'gift' && Number(r.ts) === Number(ts) && giftStatusOf(r) === 'pending') {
+return window.chatGiftAccept(i, true);
+}
+}
+return false;
+};
+window.chatGiftSweep = function () {
+let n = 0;
+for (let i = msgs.length - 1; i >= 0; i--) {
+const r = msgs[i];
+if (r && r.special === 'gift' && r.side === 'out' && giftStatusOf(r) === 'pending' && Date.now() - Number(r.ts || 0) > 300000) {
+try { if (window.chatGiftAccept(i, false, true)) n++; } catch (e) {}
+}
+}
+return n;
+};
+setTimeout(function () { try { window.chatGiftSweep(); } catch (e) {} }, 12000);
+setTimeout(function () { try { window.chatGiftSweep(); } catch (e) {} }, 45000);
 function renderMsg(rec) {
 const m = document.createElement('div');
 if (!batchRendering) m.classList.add('msg-enter');
@@ -30394,15 +30488,28 @@ return m;
 if (rec.special === 'gift') {
 m.className = 'msg-gift';
 m.dataset.idx = msgs.length - 1;
-const sideTxt = rec.side === 'out' ? '我 送出' : (chatPartnerName() + ' 送来');
-const gc = ((window.GIFT_CAT_COLOR || {})[rec.giftCat]) || '#f2f2f5';
-m.innerHTML = '<div class="msg-gift-card">' +
-'<div class="msg-gift-emoji" style="background:' + escTxt(gc) + '">' + (rec.giftImg ? '<img class="msg-gift-img" src="' + escTxt(rec.giftImg) + '" alt="">' : escTxt(rec.giftEmoji || '\uD83C\uDF81')) + '</div>' +
-'<div class="msg-gift-name">' + escTxt(rec.giftName || '礼物') + '</div>' +
-'<div class="msg-gift-divider"></div>' +
-'<div class="msg-gift-wish">\u201C' + escTxt(rec.giftWish || '心意') + '\u201D</div>' +
-'<div class="msg-gift-foot"><span class="mg-side">' + escTxt(sideTxt) + '</span>' +
-'<span class="msg-gift-price">\u00A5' + escTxt(Number(rec.giftPrice || 0).toFixed(2)) + '</span></div>' +
+m.innerHTML = giftCardHtml(rec, msgs.length - 1);
+appendMsg(m);
+maybeScrollChatBottom(rec.side);
+return m;
+}
+if (rec.special === 'tarot') {
+m.className = 'msg-gift msg-tarot';
+m.dataset.idx = msgs.length - 1;
+const tIcons = window.__TAROT_ICONS__ || {};
+let tList = '';
+(rec.tarotCards || []).forEach(function (c) {
+if (!c) return;
+const mean = window.taFit ? window.taFit(c.meaning || '') : (c.meaning || '');
+tList += '<div class="msg-tarot-item"><div class="msg-tarot-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (tIcons[c.icon] || '') + '</svg></div>' +
+'<div class="msg-tarot-body"><div class="msg-tarot-name">' + escTxt(c.name || '') + (c.rev ? '（逆）' : '') + '</div>' +
+'<div class="msg-tarot-mean">' + escTxt(mean) + '</div></div></div>';
+});
+const tSum = rec.tarotSummary ? (window.taFit ? window.taFit(rec.tarotSummary) : rec.tarotSummary) : '';
+m.innerHTML = '<div class="msg-tarot-card">' +
+'<div class="msg-tarot-head">' + escTxt(chatPartnerName()) + ' 替你抽了 ' + (rec.tarotCards || []).length + ' 张</div>' +
+'<div class="msg-tarot-list">' + tList + '</div>' +
+(tSum ? '<div class="msg-tarot-sum">' + escTxt(tSum) + '</div>' : '') +
 favHeartHtml(rec) +
 '</div>';
 appendMsg(m);
@@ -31220,6 +31327,19 @@ if (opts && opts.enter && !chatVisible()) enterChat();
 return r;
 };
 window.chatAddGift = function (rec) { if (!rec.ts) rec.ts = Date.now(); return addRec(rec); };
+window.chatAddTarot = function (o) {
+o = o || {};
+const cards = Array.isArray(o.cards) ? o.cards : [];
+if (!cards.length) return null;
+const rec = {
+side: 'in', special: 'tarot',
+text: '替你抽了 ' + cards.length + ' 张塔罗：' + cards.map(function (c) { return c.name + (c.rev ? '（逆）' : ''); }).join('、'),
+tarotCards: cards, tarotSummary: o.summary || '', ts: o.ts || Date.now()
+};
+const m = addRec(rec);
+try { if (!chatVisible()) showDeskPopup({ text: '我替你抽了 ' + cards.length + ' 张塔罗，在聊天里等你。' }); } catch (e) {}
+return m;
+};
 function deskAppendMissGuard(cid, tries, onRetry, writeOne) {
 const ledKey = 'xy-home-v2:' + cid + ':chat-meta';
 window.idbGet(ledKey).then(function (lv) {
@@ -34896,6 +35016,7 @@ else if (special === 'ask') { q = rec.askQuestion || rec.text || ''; mine = rec.
 else if (special === 'redpacket') { mine = (rec.side === 'out' ? '我发出' : chatPartnerName() + '发出'); q = '红包 ¥' + Number(rec.rpAmount || 0).toFixed(2) + (rec.rpWish ? ' · ' + rec.rpWish : ''); }
 else if (special === 'flower') { q = (rec.flName || '花') + (rec.flWish ? '：' + rec.flWish : ''); }
 else if (special === 'gift') { q = (rec.giftName || '礼物') + (rec.giftWish ? '：“' + rec.giftWish + '”' : '') + (rec.giftPrice != null ? ' · ¥' + Number(rec.giftPrice || 0).toFixed(2) : ''); }
+else if (special === 'tarot') { q = '塔罗 ' + (rec.tarotCards || []).length + ' 张：' + (rec.tarotCards || []).map(function (c) { return (c && c.name ? c.name : '') + (c && c.rev ? '（逆）' : ''); }).join('、') + (rec.tarotSummary ? ' · ' + rec.tarotSummary : ''); }
 else if (special === 'dish') { q = (rec.dishName || '菜肴') + (rec.dishWish ? '：“' + rec.dishWish + '”' : '') + (rec.dishPrice != null ? ' · ¥' + Number(rec.dishPrice || 0).toFixed(2) : ''); }
 else return null;
 return { kind: 'card', special: special, q: q, mine: mine, ta: ta, ts: rec.ts || Date.now() };
@@ -47460,6 +47581,54 @@ window.divineBuildSummary = buildSummary;
 window.divineBuildResultText = buildResultText;
 window.divineCopyResultText = copyResultText;
 window.divineSendResult = function (m, cards, summary, question) { sendToChat(m, cards, summary, question); };
+function taTarotDraw() {
+const n = 1 + Math.floor(Math.random() * 3);      // 1~3 张，完全随机
+const pool = TAROT.slice();
+const out = [];
+for (let i = 0; i < n && pool.length; i++) {
+const k = Math.floor(Math.random() * pool.length);
+const c = pool.splice(k, 1)[0];
+const rev = Math.random() < 0.5;                // 正逆位各半
+out.push({ name: c.name, icon: c.icon, rev: rev, meaning: rev ? c.neg : c.pos, detail: c.detail });
+}
+return out;
+}
+function taTarotSummary(cards) {
+if (!cards || !cards.length) return '';
+const pos = cards.filter(c => !c.rev).length;
+const lead = ['替你抽了一组。', '刚才替你占了一次。', '突然想给你抽牌。', '闲着，替你看了看牌。', '这一组，是替你抽的。'][Math.floor(Math.random() * 5)];
+const mood = pos === cards.length
+? '牌面很亮，都顺着你的意思走。'
+: (pos === 0 ? '牌都翻着，最近有点逆风，别硬撑。' : '一半顺一半逆，事情在松动。');
+const tail = ['你只要往我这边靠一点就好。', '想听哪张，我慢慢说给你听。', '不许当没看见。', '看完记得告诉我准不准。', '牌我看了，剩下的我陪你走。'][Math.floor(Math.random() * 5)];
+return lead + mood + tail;
+}
+window.taDivineSend = function (opts) {
+opts = opts || {};
+const cards = (Array.isArray(opts.cards) && opts.cards.length) ? opts.cards : taTarotDraw();
+const summary = opts.summary || taTarotSummary(cards);
+const ts = opts.ts || Date.now();
+if (window.chatAddTarot) {
+try { window.chatAddTarot({ cards: cards, summary: summary, ts: ts }); return true; } catch (e) {}
+}
+if (window.showDeskPopup) {
+try { window.showDeskPopup({ text: '我替你抽了 ' + cards.length + ' 张塔罗，在聊天里等你。' }); } catch (e) {}
+}
+return false;
+};
+(function taDivineLoop() {
+const tick = function () {
+try {
+if (window.__mochiDataReady && !document.hidden) {
+const cid = window.__activeCid || 'default';
+if (Math.random() < Math.random()) window.taDivineSend({ auto: true });
+if ((window.__activeCid || 'default') !== cid) { /* 已切桌面，本条忽略 */ }
+}
+} catch (e) {}
+setTimeout(tick, (60 + Math.random() * 60) * 1000);
+};
+setTimeout(tick, (20 + Math.random() * 40) * 1000);
+})();
 })();
 } catch (__e) { try { console.error("[JS] divination.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
 (function () { try {
@@ -53790,9 +53959,27 @@ const src = kind === '信件' ? '摘自你的信' : '摘自聊天';
 tcAdd(t, src);
 const pname = tcPartnerName();
 tcChatSys(pname + ' 从你的话里留下一句：「' + t + '」（已收进梦角收藏库）');
+tcTaPrune(t);
 return t;
 } catch (e) { return null; }
 };
+function tcTaPrune(keepText) {
+try {
+const list = tcLoad();
+if (list.length < 2) return null;
+if (Math.random() >= Math.random()) return null;
+const pool = list.filter(x => x && String(x.t) !== String(keepText == null ? '' : keepText));
+const arr = pool.length ? pool : list;
+const victim = arr[Math.floor(Math.random() * arr.length)];
+if (!victim) return null;
+tcSave(list.filter(x => x !== victim));
+renderTcLib();
+refreshTcCount();
+tcChatSys(tcPartnerName() + ' 把收藏里的一句划掉了：「' + victim.t + '」');
+return victim.t;
+} catch (e) { return null; }
+}
+window.taPruneCollectedCard = function () { return tcTaPrune(''); };
 function renderTcLib() {
 const el = document.getElementById('tc-lib-list');
 if (!el) return;
@@ -53843,6 +54030,7 @@ if (!t) { tcToast('系统字卡池暂不可用，先用下方手动添加吧'); 
 tcAdd(t);
 const pname = tcPartnerName();
 tcChatSys(pname + ' 收藏了一句：「' + t + '」');
+tcTaPrune(t);   // 需求四：TA 收藏新句后也可能划掉一张旧的
 tcToast(pname + ' 收藏了一句');
 });
 const addBtn = document.getElementById('tc-add');
@@ -60381,7 +60569,7 @@ const replyCi = comReplyTarget.ci;
 hideCommentBar();
 refreshPostCard(pid);
 const tcfg = feedCfgFor(tcOwner);
-if (Math.random() * 100 < tcfg.replyProb) {
+{
 const cfg = tcfg;
 setTimeout(() => {
 const list2 = load();
@@ -60410,7 +60598,7 @@ p.comments.push(stampAuthor({ content: content, ts: Date.now(), replies: [] }, a
 save(list);
 hideCommentBar();
 refreshPostCard(pid);
-if (Math.random() * 100 < pcfg.commentProb) {
+{
 const cfg = pcfg;
 setTimeout(() => {
 const list2 = load();
@@ -60701,7 +60889,7 @@ const allContacts = (window.getContacts && window.getContacts()) || [{ id: 'defa
 allContacts.forEach(ct => {
 const cid = ct && ct.id ? ct.id : 'default';
 const ccfg = feedCfgFor(cid);
-if (Math.random() * 100 < ccfg.likeProb) {
+{
 setTimeout(() => {
 const list2 = load();
 const p2 = list2.find(x => x.id === id);
@@ -60714,7 +60902,7 @@ refreshPostCard(id);
 addNotice('like', p2.id, nm + ' 赞了你的动态', cid);
 }, (ccfg.likeSpeedMin + Math.random() * Math.max(1, ccfg.likeSpeedMax - ccfg.likeSpeedMin)) * 1000);
 }
-if (Math.random() * 100 < ccfg.commentProb) {
+{
 setTimeout(() => {
 const list2 = load();
 const p2 = list2.find(x => x.id === id);
@@ -63350,17 +63538,23 @@ function locTypeOf(text) {
 if (window.locLibTypeOf) return window.locLibTypeOf(text);
 return 'custom';
 }
+function locAutoPool() {
+let all = [];
+try { all = (window.locLibAllEnabled ? window.locLibAllEnabled() : []).slice(); } catch (e) { all = []; }
+const seen = {}, out = [];
+all.forEach(function (t) {
+const v = String(t == null ? '' : t).trim();
+if (!v || seen[v]) return;
+if (v === '在你心里') return;
+seen[v] = 1; out.push(v);
+});
+if (!out.length) out.push('在你身边', '一直没走远', '隐约在你身旁', '在你身后', '在你左边', '在你右边');
+return out;
+}
 function doLocAuto() {
 if (document.hidden || Date.now() < locWakeAt || !window.__mochiDataReady) return;
-const companion = ['在你身边', '一直没走远', '隔着世界在你身边', '隐约在你身旁', '在你看不到的地方'];
-let text;
-if (Math.random() < 0.7) {
-text = companion[Math.floor(Math.random() * companion.length)];
-} else {
-const all = (window.locLibAllEnabled ? window.locLibAllEnabled() : []).slice();
-if (!all.length) all.push('在你身边');
-text = all[Math.floor(Math.random() * all.length)];
-}
+const pool = locAutoPool();
+const text = pool[Math.floor(Math.random() * pool.length)];
 if (!text) return;
 const type = locTypeOf(text);
 const ts = Date.now();
@@ -63376,7 +63570,10 @@ if (oldCur && oldCur.text !== text) showLocChangeBubble(text);
 function scheduleLocAuto() {
 clearTimeout(locAutoTimer);
 if (store.get('loc-auto') === '0') { locAutoTimer = setTimeout(scheduleLocAuto, 60000); return; }
-locAutoTimer = setTimeout(() => { doLocAuto(); scheduleLocAuto(); }, (2 + Math.random() * 4) * 3600000);
+locAutoTimer = setTimeout(function () {
+try { if (Math.random() < Math.random()) doLocAuto(); } catch (e) {}
+scheduleLocAuto();
+}, (15 + Math.random() * 15) * 60000);
 }
 function bootLocAuto() { if (!window.__mochiDataReady) { setTimeout(bootLocAuto, 500); return; } scheduleLocAuto(); }
 document.addEventListener('mochi-restore-done', bootLocAuto);
@@ -66371,15 +66568,28 @@ box.unshift({ id: 'gb_' + Date.now() + '_' + Math.floor(Math.random() * 1000), g
 boxSave(box);
 }
 window.recordGiftBox = recordBox;
+window.giftBoxAddReceived = function (rec) {
+if (!rec) return;
+recordBox({ id: rec.giftId, name: rec.giftName, emoji: rec.giftEmoji, img: rec.giftImg || '', price: rec.giftPrice, cat: rec.giftCat }, 'in', rec.giftWish || rec.giftName || '礼物');
+};
+window.giftBoxAddSent = function (rec) {
+if (!rec) return;
+recordBox({ id: rec.giftId, name: rec.giftName, emoji: rec.giftEmoji, img: rec.giftImg || '', price: rec.giftPrice, cat: rec.giftCat }, 'out', rec.giftWish || rec.giftName || '礼物');
+};
 function buyAndSend(gift, side, wish) {
 const priceFen = Math.round((gift.price || 0) * 100);
 const w = walletGet();
 if (side === 'out') { w.myBalance -= priceFen; }
 else { w.systemBalance -= priceFen; }
 walletSet(w);
-const rec = { side: side, special: 'gift', giftId: gift.id, giftName: gift.name, giftEmoji: gift.emoji, giftImg: gift.img || '', giftPrice: gift.price, giftWish: wish, giftCat: gift.cat, ts: Date.now() };
+const rec = { side: side, special: 'gift', giftId: gift.id, giftName: gift.name, giftEmoji: gift.emoji, giftImg: gift.img || '', giftPrice: gift.price, giftWish: wish, giftCat: gift.cat, ts: Date.now(), giftStatus: 'pending' };
 if (window.chatAddGift) window.chatAddGift(rec); else if (window.chatAddIn) window.chatAddIn('', { special: 'gift' });
-recordBox(gift, side, wish);
+if (side === 'out') {
+const ts = rec.ts;
+setTimeout(function () {
+try { if (window.chatGiftAutoAcceptByTs) window.chatGiftAutoAcceptByTs(ts); } catch (e) {}
+}, randInt(4000, 16000));
+}
 if (window.logFish) window.logFish();
 return true;
 }
@@ -66406,9 +66616,8 @@ const w1 = walletGet();
 w1.systemBalance -= Math.round((item.price || 0) * 100); walletSet(w1);
 autoDailyIncr();
 later(function () {
-const rec = { side: 'in', special: 'gift', giftId: item.giftId, giftName: item.name, giftEmoji: item.emoji, giftImg: item.img || '', giftPrice: item.price, giftWish: item.wish, giftCat: item.cat, ts: Date.now() };
+const rec = { side: 'in', special: 'gift', giftId: item.giftId, giftName: item.name, giftEmoji: item.emoji, giftImg: item.img || '', giftPrice: item.price, giftWish: item.wish, giftCat: item.cat, ts: Date.now(), giftStatus: 'pending' };
 if (window.chatAddGift) window.chatAddGift(rec);
-recordBox(Object.assign({}, item, { id: item.giftId }), 'in', item.wish);
 if (window.logFish) window.logFish();
 });
 return;
@@ -66451,9 +66660,8 @@ const priceFen = Math.round((gift.price || 0) * 100);
 w.systemBalance -= priceFen; walletSet(w); autoDailyIncr();
 setTimeout(function () {
 if ((window.__activeCid || 'default') !== myCid) return;
-const rec = { side: 'in', special: 'gift', giftId: gift.id, giftName: gift.name, giftEmoji: gift.emoji, giftImg: gift.img || '', giftPrice: gift.price, giftWish: wish, giftCat: gift.cat, ts: Date.now() };
+const rec = { side: 'in', special: 'gift', giftId: gift.id, giftName: gift.name, giftEmoji: gift.emoji, giftImg: gift.img || '', giftPrice: gift.price, giftWish: wish, giftCat: gift.cat, ts: Date.now(), giftStatus: 'pending' };
 if (window.chatAddGift) window.chatAddGift(rec);
-recordBox(gift, 'in', wish);
 if (window.logFish) window.logFish();
 }, randInt(1500, 4000));
 };
@@ -88767,4 +88975,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxoocoqy -->
+<!-- __MOCHI_EOF__ mxoq0nzm -->
