@@ -8989,9 +8989,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797340316530">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797340999179">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-15 21:11<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-15 21:23<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -84267,7 +84267,14 @@ var mkHtml = function () {
 return new Response(text, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 };
 if (!window.caches) { fail(); return; }
-var hereDir = location.pathname.replace(/[^/]*$/, '');
+var hereDir = (function () {
+try {
+var p = new URL(document.baseURI).pathname;
+return p.replace(/[^/]*$/, '');
+} catch (e) {
+return location.pathname.replace(/[^/]*$/, '');
+}
+})();
 var anyOk = false;
 var eligible = 0;
 caches.keys().then(function (keys) {
@@ -84291,8 +84298,15 @@ return Promise.all(jobs).then(function () {
 if (!anyOk && eligible > 0) throw new Error('cache-write-failed');
 });
 }).then(function () {
+var goReload = function () {
+try {
+var u = new URL(location.href);
+u.searchParams.set('v', String(ts || Date.now()));
+location.replace(u.href);
+} catch (e) { try { location.reload(); } catch (e2) { fail(); } }
+};
 if (ackTs) { try { verMarkAck(ackTs); } catch (e) {} }
-try { location.reload(); } catch (e) { fail(); }
+try { goReload(); } catch (e) { fail(); }
 }).catch(function () { fail('缓存写入失败，请清理一点空间后再点一次'); });
 };
 xhr.onerror = fail;
@@ -88975,4 +88989,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxoq0nzm -->
+<!-- __MOCHI_EOF__ mxoqfaq3 -->
