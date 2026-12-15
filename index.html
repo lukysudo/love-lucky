@@ -4715,7 +4715,37 @@ padding:10px 14px 0;
 .mail-insert-wrap .mail-body-img, .mail-retract-wrap .mail-body-img { margin:0; }
 .mail-insert-del { position:absolute; top:-9px; right:-9px; width:18px; height:18px; line-height:16px; text-align:center; font-size:11px; border-radius:50%; background:rgba(60,50,80,.62); color:#fff; border:none; cursor:pointer; padding:0; z-index:2; }
 .mail-retracted { display:inline-block; padding:3px 10px; border-radius:8px; background:#f5f1f8; color:#8a7a9c; font-size:12px; cursor:pointer; }
-.mail-actions { display:flex; gap:8px; margin-top:6px; }
+.mail-actions { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+.mail-note-sup {
+display:inline-block; min-width:14px; height:14px; line-height:14px; padding:0 3px;
+margin:0 1px; border-radius:7px; background:#ffd9e6; color:#b03a63;
+font-size:9px; font-weight:700; vertical-align:super; cursor:pointer; text-align:center;
+}
+.mail-notes {
+margin:0 14px 12px; padding:8px 10px; border-radius:10px;
+background:#fdf3f7; border:1px dashed rgba(214,84,138,.35);
+}
+.mail-notes-head { font-size:11px; font-weight:700; color:#b03a63; margin-bottom:6px; letter-spacing:.03em; }
+.mail-note-row { display:flex; gap:6px; margin-top:4px; font-size:12px; line-height:1.65; color:#5b4b55; }
+.mail-note-idx {
+flex:0 0 auto; width:15px; height:15px; line-height:15px; border-radius:8px;
+background:#f3b8cd; color:#fff; font-size:9px; text-align:center; margin-top:2px;
+}
+.mail-note-body { flex:1 1 auto; word-break:break-word; }
+.mail-note-quote { color:#9a8f88; margin-right:4px; }
+.mail-note-text { color:#7a3d57; }
+.mail-likes {
+display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:8px;
+border-top:1px dashed rgba(0,0,0,.1);
+}
+.mail-like-btn {
+display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 12px;
+border-radius:15px; border:1px solid rgba(0,0,0,.12); background:#fff;
+color:#6b625c; font-size:12px; font-family:inherit; cursor:pointer;
+-webkit-tap-highlight-color:transparent;
+}
+.mail-like-btn.on { background:#ffe6ef; border-color:rgba(214,84,138,.45); color:#c2406c; }
+.mail-like-who { font-size:11px; color:var(--muted); }
 .mail-reply-form { margin-bottom:8px; }
 .mail-reply-hint { font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; }
 .mail-write-hint { font-size:12px; color:var(--muted); text-align:center; padding:10px 0; }
@@ -8933,9 +8963,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1796043538782">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797337518154">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-11-30 20:58<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-15 20:25<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -9194,11 +9224,8 @@ animation: ppSpot 1.7s ease-in-out;
         <div class="ci"><div class="n">其他互动功能字卡·公用</div><div class="m">添加的功能字卡 · 每个桌面的联系人都能使用</div></div>
         <div class="t" id="cc-fun-pub-count">0</div>
       </div>
-      <div class="chat-item glass" id="li-fun-cards-mine">
-        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9z"/></svg></div>
-        <div class="ci"><div class="n">其他互动功能字卡·专属</div><div class="m">添加的功能字卡 · 只有当前桌面的联系人能使用</div></div>
-        <div class="t" id="cc-fun-count">0</div>
-      </div>
+      <!-- v3.67.x（2026-12-15）需求七：删除「其他互动功能字卡·专属」入口（仅保留公用），
+           专属功能字卡数据由 chatcard.js 一次性清理（cc-fun-own-purged-v1） -->
       <div class="chat-item glass" id="li-checkin-cards-mine">
         <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M12 3a9 9 0 000 18"/></svg></div>
         <div class="ci"><div class="n">寻踪日常·我的添加</div><div class="m">你添加的地点/做的事/说的话</div></div>
@@ -13776,6 +13803,11 @@ animation: ppSpot 1.7s ease-in-out;
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
             <span>邀请TA</span>
           </button>
+          <!-- v3.67.x（2026-12-15）需求八：我方发虚拟定位（迷你气泡 📍），TA 会回一句 -->
+          <button class="more-item" id="more-vloc" data-mcat="ask" title="虚拟定位（发一个位置给 TA）">
+            <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+            <span>虚拟定位</span>
+          </button>
         </div>
       </div>
 
@@ -15799,6 +15831,7 @@ if (e.key === 'Enter' || e.key === ' ') openHelp(e);
 (function () {
 const G = 'xy-home-v2:';
 const FLAG = 'mochi-ls-dead-noticed';
+const DONE_KEY = 'xy-home-v2:ls-dead-noticed';
 function probe() {
 try {
 localStorage.setItem(G + '__ls-probe', 'p');
@@ -15808,6 +15841,21 @@ return back === 'p' ? 'ok' : 'unwritable(写入后读不回)';
 } catch (e) {
 return 'unwritable(' + ((e && e.name) || '异常') + ')';
 }
+}
+function seenThisSession() {
+try { return sessionStorage.getItem(FLAG) === '1'; } catch (e) { return false; }
+}
+function seenDurable(cb) {
+try {
+if (typeof window.idbGet !== 'function') { cb(false); return; }
+const p = window.idbGet(DONE_KEY);
+if (!p || typeof p.then !== 'function') { cb(false); return; }
+p.then(function (v) { cb(v !== null && v !== undefined && v !== ''); }).catch(function () { cb(false); });
+} catch (e) { cb(false); }
+}
+function markNoticed() {
+try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
+try { if (typeof window.idbSet === 'function') window.idbSet(DONE_KEY, String(Date.now())); } catch (e2) {}
 }
 function notice(msg) {
 try {
@@ -15832,15 +15880,22 @@ if (sp && !sp.classList.contains('hide')) {
 if (waits++ < 120) setTimeout(trySay, 500);
 return;
 }
-try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
-notice('本机浏览器本地存储受限，设置与记录已改用数据库存储，数据不会丢');
+markNoticed();
+notice('本机浏览器本地存储受限，设置与记录已改用数据库存储，数据不会丢（仅提示一次）');
 }
 function check() {
 window.__lsStatus = probe();
-if (window.__lsStatus === 'ok') return;
-let seen = false;
-try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
-if (!seen) setTimeout(trySay, 800);
+if (window.__lsStatus === 'ok') {
+try { localStorage.removeItem(DONE_KEY); } catch (e) {}
+try { sessionStorage.removeItem(FLAG); } catch (e2) {}
+return;
+}
+if (seenThisSession()) return;
+seenDurable(function (dup) {
+try { sessionStorage.setItem(FLAG, '1'); } catch (e3) {}
+if (dup) return; // 这台设备提示过：不再弹第二次
+setTimeout(trySay, 800);
+});
 }
 window.__lsStatus = probe();
 if (window.__lsStatus !== 'ok') {
@@ -15856,6 +15911,15 @@ setTimeout(function () { if (window.__mochiDataReady) check(); }, 20000);
 })();
 (function () {
 const FLAG = 'mochi-trunc-reloaded';
+const AT_KEY = 'xy-home-v2:trunc-reloaded-at';
+function recentlyReloaded() {
+try {
+if (typeof window.idbGetCached !== 'function') return false;
+const v = window.idbGetCached(AT_KEY);
+if (!v) return false;
+return (Date.now() - Number(v)) < 600000;
+} catch (e) { return false; }
+}
 function checkDoc() {
 try {
 var tailMissing = !document.getElementById('mochi-html-eof');
@@ -15863,7 +15927,9 @@ if (!tailMissing) return;
 var seen = false;
 try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
 if (seen) return; // 本会话已自愈过一次，不再重载（防 SW 异常导致无限刷新）
+if (recentlyReloaded()) return; // 跨冷启动冷却（sessionStorage 存不下时的兜底）
 try { sessionStorage.setItem(FLAG, '1'); } catch (e2) {}
+try { if (typeof window.idbSet === 'function') window.idbSet(AT_KEY, String(Date.now())); } catch (e5) {}
 var done = false;
 var reload = function () {
 if (done) return;
@@ -28794,7 +28860,8 @@ storm: '<svg viewBox="0 0 48 48" fill="none"><path d="M12 26a6.5 6.5 0 0 1 .9-12
 fog: '<svg viewBox="0 0 48 48" fill="none"><path d="M13 24a5.5 5.5 0 0 1 .7-10.9A7.5 7.5 0 0 1 28 13a5 5 0 0 1 .8 10H13Z" fill="#D5DCE8" stroke="#B9C4D6" stroke-width="2"/><g stroke="#AAB6CC" stroke-width="2.4" stroke-linecap="round"><path d="M10 30h26M13 36h22"/></g></svg>',
 hanger: '<svg viewBox="0 0 48 48" fill="none"><path d="M24 14a5 5 0 1 1 5-5M24 14a5 5 0 1 0 5 5" stroke="#E8A0B4" stroke-width="3" stroke-linecap="round"/><path d="M8 30l14-9h4l14 9a4 4 0 0 1-2.2 5.4l-1.6.6a12 12 0 0 1-8.4 0l-1.6-.6a4 4 0 0 1-2.2-5.4Z" fill="#F6C6D4" stroke="#E8A0B4" stroke-width="2"/></svg>',
 heart: '<svg viewBox="0 0 48 48" fill="none"><path d="M24 39s-13-7.5-17-15C4.5 19.5 7 13 13 13c4 0 7 2.5 11 8 4-5.5 7-8 11-8 6 0 8.5 6.5 6 11-4 7.5-17 15-17 15Z" fill="#F9A8C4" stroke="#F48FB1" stroke-width="2"/><circle cx="19" cy="20" r="1.8" fill="#fff"/><circle cx="29" cy="20" r="1.8" fill="#fff"/></svg>',
-home: '<svg viewBox="0 0 48 48" fill="none"><path d="M24 8L8 21h4v16h10v-9h4v9h10V21h4L24 8Z" fill="#F6C6D4" stroke="#E8A0B4" stroke-width="2" stroke-linejoin="round"/></svg>'
+home: '<svg viewBox="0 0 48 48" fill="none"><path d="M24 8L8 21h4v16h10v-9h4v9h10V21h4L24 8Z" fill="#F6C6D4" stroke="#E8A0B4" stroke-width="2" stroke-linejoin="round"/></svg>',
+pin: '<svg viewBox="0 0 48 48" fill="none"><path d="M24 42s13-12.2 13-22A13 13 0 0 0 11 20c0 9.8 13 22 13 22Z" fill="#F6C6D4" stroke="#E8A0B4" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="19" r="4.6" fill="#fff" stroke="#E8A0B4" stroke-width="2"/></svg>'
 };
 const svg = A[art] || A.sun;
 return '<svg class="mini-art" viewBox="0 0 48 48">' + svg.replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
@@ -34217,6 +34284,14 @@ if (morePanel) morePanel.hidden = true;
 openChatAskPanel('ask');
 });
 }
+const moreVloc = document.getElementById('more-vloc');
+if (moreVloc) {
+moreVloc.addEventListener('click', (e) => {
+e.stopPropagation();
+if (morePanel) morePanel.hidden = true;
+if (window.chatSendVirtualLoc) window.chatSendVirtualLoc();
+});
+}
 if (chatAskOk) chatAskOk.addEventListener('click', (e) => { e.stopPropagation(); submitChatAsk(); });
 if (chatAskCancel) chatAskCancel.addEventListener('click', (e) => { e.stopPropagation(); closeChatAskPanel(); });
 if (chatAskClose) chatAskClose.addEventListener('click', (e) => { e.stopPropagation(); closeChatAskPanel(); });
@@ -37076,6 +37151,7 @@ renderDraft();
 if (window.logFish) window.logFish();
 try { window.__replyOnceDiag = 0; console.log('[mochi-reply] addMsg 发送, 重置 replyOnce 计数'); } catch(e){}
 scheduleReply();
+try { if (window.taCollectExcerpt && t) window.taCollectExcerpt('聊天', t); } catch (err) {}
 };
 if (send) {
 send.addEventListener('mousedown', (e) => { e.preventDefault(); });
@@ -37136,6 +37212,43 @@ if (v && typeof v === 'string' && v.length > 2) store.set('rp-cover-' + side, v)
 });
 }
 } catch (e) {}
+const VLOC_SUGGEST = [
+'青岛 · 栈桥', '秦皇岛 · 阿那亚', '北京 · 三里屯', '上海 · 外滩',
+'杭州 · 西湖断桥', '成都 · 玉林路', '厦门 · 沙坡尾', '大理 · 洱海边',
+'长沙 · 坡子街', '深圳 · 人才公园', '西安 · 大雁塔', '南京 · 先锋书店'
+];
+function vlocTaLine(place) {
+const nm = String(place || '').split('·').pop().trim() || String(place || '');
+const pool = [
+'在' + nm + '？等我，我马上到。',
+nm + '那边风大，别站太久。',
+'拍张照给我看看' + nm + '。',
+'你怎么跑' + nm + '去了，也不说一声。',
+'定位收到了，我在路上。',
+'下次去' + nm + '带上我。'
+];
+return pool[Math.floor(Math.random() * pool.length)];
+}
+window.chatSendVirtualLoc = function () {
+const def = VLOC_SUGGEST[Math.floor(Math.random() * VLOC_SUGGEST.length)];
+const cidNow = function () { try { return window.getActiveContact ? window.getActiveContact() : (window.__activeCid || 'default'); } catch (e) { return 'default'; } };
+const go = function (place) {
+const p = String(place || '').trim();
+if (!p) { toast('先写一个地点'); return; }
+const cid0 = cidNow();
+window.chatSendMini('📍 ' + p + '（虚拟定位）', { art: 'pin' });
+setTimeout(function () {
+try {
+if (cidNow() !== cid0) return;
+if (window.chatAddIn) window.chatAddIn(vlocTaLine(p));
+} catch (e) {}
+}, 1200 + Math.random() * 1600);
+};
+try {
+if (window.openModal) window.openModal('虚拟定位 · 我要发一个位置', def, go);
+else { const v = window.prompt('虚拟定位地点', def); if (v != null) go(v); }
+} catch (e) {}
+};
 window.chatSendMsg = (text, opts) => { if (typeof text === 'string' && text.trim()) return addMsg(text.trim(), opts); };
 window.chatMarkBaobeiRead = function () {
 try {
@@ -38016,6 +38129,44 @@ const oe = document.getElementById('cc-list-count');
 if (oe) oe.textContent = libCounts.own < 0 ? 0 : libCounts.own;
 }
 document.addEventListener('mochi-restore-done', function () { refreshLibCounts(true); });
+(function purgeOwnFunCards() {
+const FLAG = 'cc-fun-own-purged-v1';
+let done = false;
+function once() {
+if (done) return;
+let allSettled = true;
+try {
+const cs = (window.getContacts && window.getContacts()) || [{ id: 'default' }];
+cs.forEach(function (c) {
+try {
+if (!window.storeFor) { allSettled = false; return; }
+const st = window.storeFor((c && c.id) || 'default');
+if (st.get(FLAG) === '1') return;
+const raw = st.get('cc-groups');
+if (!raw) { allSettled = false; return; }
+const g = JSON.parse(raw);
+if (g && typeof g === 'object') {
+let removed = 0;
+CC_FUNC_KEYS.forEach(function (k) {
+if (Array.isArray(g[k]) && g[k].length) {
+g[k].forEach(function (grp) { removed += (grp && Array.isArray(grp[1])) ? grp[1].length : 0; });
+delete g[k];
+}
+});
+st.set('cc-groups', JSON.stringify(g));
+if (removed) { try { console.log('[mochi] 已清理专属功能字卡 ' + removed + ' 张 (' + ((c && c.id) || 'default') + ')'); } catch (e) {} }
+}
+st.set(FLAG, '1');
+} catch (e) {}
+});
+} catch (e) {}
+done = allSettled;
+}
+document.addEventListener('mochi-restore-done', function () { done = false; once(); });
+setTimeout(once, 4000);
+setTimeout(once, 15000);
+window.ccPurgeOwnFunCards = function () { done = false; once(); return true; };
+})();
 function updateCountsOnly() {
 if (!groups) { refreshLibCounts(false); return; }
 renderTabCounts();
@@ -46084,6 +46235,72 @@ calCache = getDayEntry(ds);
 return calCache;
 }
 window.calGetDayEntry = getDayEntry;
+function calMsgOne() {
+try {
+const raw = genMessage();
+const cards = String(raw || '').split(/\s+/).filter(Boolean);
+if (!cards.length) return '';
+const n = Math.min(cards.length, 1 + Math.floor(Math.random() * 3));
+return cards.slice(0, n).join(' ');
+} catch (e) { return ''; }
+}
+function calSaveTaMsgs(ds, list) {
+const raw = JSON.stringify({ date: ds, list: list });
+try { store.set('cal-ta-msgs-' + ds, raw); } catch (e) {}
+try { if (window.idbSet) window.idbSet(window.activePrefix() + ':cal-ta-msgs-' + ds, raw); } catch (e) {}
+}
+function calTaMessages(ds) {
+if (!ds) return [];
+const k = 'cal-ta-msgs-' + ds;
+let obj = null;
+try { obj = JSON.parse(store.get(k) || 'null'); } catch (e) {}
+const now = Date.now();
+const isToday = ds === todayStr();
+const p0 = ds.split('-');
+const dayStart = new Date(+p0[0], +p0[1] - 1, +p0[2], 8, 0, 0).getTime();
+const dayEnd = new Date(+p0[0], +p0[1] - 1, +p0[2], 23, 30, 0).getTime();
+let list = (obj && Array.isArray(obj.list)) ? obj.list.filter(x => x && x.t && x.at) : [];
+if (!obj || obj.date !== ds) {
+const n = 1 + Math.floor(Math.random() * 3);
+list = [];
+for (let i = 0; i < n; i++) {
+const t = calMsgOne();
+if (!t) continue;
+let at = dayStart + Math.random() * Math.max(1, dayEnd - dayStart);
+if (isToday && at > now) at = now - Math.random() * 3 * 3600000; // 今天首次进：已发生的时刻才立即可见
+list.push({ t: t, at: Math.floor(at) });
+}
+list.sort((a, b) => a.at - b.at);
+calSaveTaMsgs(ds, list);
+} else if (isToday) {
+const lastAt = list.length ? Math.max.apply(null, list.map(x => Number(x.at) || 0)) : 0;
+if (list.length < 6 && now - lastAt > 40 * 60000 && Math.random() < 0.35) {
+const t = calMsgOne();
+if (t) {
+list.push({ t: t, at: now });
+list.sort((a, b) => a.at - b.at);
+calSaveTaMsgs(ds, list);
+}
+}
+}
+return list.filter(x => Number(x.at) <= now).sort((a, b) => a.at - b.at);
+}
+window.calTaMessages = calTaMessages;
+function calMsgText(ds) {
+try {
+const list = calTaMessages(ds);
+if (!list.length) {
+const e = getDayEntry(ds);
+return e ? calCleanMsg(e.message) : '';
+}
+return list.map(x => {
+const d = new Date(x.at);
+const hh = String(d.getHours()).padStart(2, '0');
+const mm = String(d.getMinutes()).padStart(2, '0');
+return hh + ':' + mm + '  ' + calCleanMsg(x.t);
+}).join('\n');
+} catch (e) { return ''; }
+}
 window.calGetMyMessage = function (ds) { return store.get('cal-my-' + ds) || ''; };
 window.calRefreshDay = function () {
 try {
@@ -46199,8 +46416,26 @@ qEl.textContent = (qt || (selDate === todayStr() ? '今天还没有情话' : '�
 if (qEl.textContent && window.taFit) qEl.textContent = window.taFit(qEl.textContent);
 }
 }
-const memo = isFuture ? '' : (store.get('memo-' + selDate) || histOnDay('memo-history').join('；'));
-const mood = isFuture ? '' : (store.get('today-mood-' + selDate) || histOnDay('mood-history').join('；'));
+const memoHist = isFuture ? [] : histOnDay('memo-history');
+const moodHist = isFuture ? [] : histOnDay('mood-history');
+let memoSnap = isFuture ? '' : store.get('memo-' + selDate);
+let moodSnap = isFuture ? '' : store.get('today-mood-' + selDate);
+if (!isFuture && !memoSnap && memoHist.length) {
+memoSnap = memoHist.join('；');
+try {
+store.set('memo-' + selDate, memoSnap);
+if (window.idbSet) window.idbSet(window.activePrefix() + ':memo-' + selDate, memoSnap);
+} catch (e) {}
+}
+if (!isFuture && !moodSnap && moodHist.length) {
+moodSnap = moodHist.join('；');
+try {
+store.set('today-mood-' + selDate, moodSnap);
+if (window.idbSet) window.idbSet(window.activePrefix() + ':today-mood-' + selDate, moodSnap);
+} catch (e) {}
+}
+const memo = memoSnap || '';
+const mood = moodSnap || '';
 const memoEl = document.getElementById('cal-memo');
 if (memoEl) memoEl.textContent = isFuture ? futureTip : (memo || '这一天没有备忘');
 const moodEl = document.getElementById('cal-mood');
@@ -46291,7 +46526,11 @@ if (descEl) descEl.textContent = e ? (window.taFit ? window.taFit(e.desc) : e.de
 const actEl = document.getElementById('cal-activity');
 if (actEl) actEl.textContent = e ? (window.taFit ? window.taFit(e.activity) : e.activity) : '—';
 const msgEl = document.getElementById('cal-message');
-if (msgEl) msgEl.textContent = e ? (window.taFit ? window.taFit(calCleanMsg(e.message)) : calCleanMsg(e.message)) : '这一天还没有留言';
+if (msgEl) {
+const mtxt = e ? calMsgText(selDate) : '';
+msgEl.textContent = e ? (window.taFit ? window.taFit(mtxt) : mtxt) || '这一天还没有留言' : '这一天还没有留言';
+msgEl.style.whiteSpace = 'pre-line';
+}
 renderMyMessage();
 renderDayNotes(dd, isFuture);
 renderGrid();
@@ -46412,51 +46651,18 @@ setTimeout(() => { try { clearInterval(iv); } catch (e) {} }, 30000); // 30s 兜
 }
 function maybeGreet() {
 if (greeted) return;
-if (store.get(key)) { greeted = true; return; }
-if (window.idbGet) {
-const myPrefix = window.activePrefix();
-window.idbGet(myPrefix + ':' + key).then(v => {
-if (window.activePrefix() !== myPrefix) return;
-if (v) { greeted = true; store.set(key, '1'); return; }
-if (greeted) return;
-doGreet();
-}).catch(() => { if (window.activePrefix() !== myPrefix) return; if (!greeted) doGreet(); });
-} else {
-doGreet();
-}
+try { if (store.get('cal-popup-day') === todayStr()) { greeted = true; return; } } catch (e) {}
 }
 maybeGreet();
 })();
 (function () {
-const kLast = 'cal-last-login';
+const kDay = 'cal-popup-day';
 const today = todayStr();
-let last = '';
-try { last = store.get(kLast) || ''; } catch (e) {}
-function markLogin() {
-try { store.set(kLast, today); } catch (e) {}
-try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + kLast, today); } catch (e) {}
-}
-if (!last || last === today) { markLogin(); return; }   // 首次使用 / 同一天再次打开：不弹
-if (last < firstUseDate()) { markLogin(); return; }     // 首用日之前没有内容
-let tooOld = false;
-try {
-const l0 = last.split('-'), t0 = today.split('-');
-const lD = new Date(+l0[0], +l0[1] - 1, +l0[2]);
-const tD = new Date(+t0[0], +t0[1] - 1, +t0[2]);
-tooOld = (tD - lD) / 86400000 > 7;
-} catch (e) {}
-if (tooOld) { markLogin(); return; }
-let e2 = null;
-try { e2 = getDayEntry(last); } catch (e) { e2 = null; }
-if (!e2) { markLogin(); return; }
-const myCid = window.__activeCid || 'default';
+let done = false;
+function markShown() { done = true; try { store.set(kDay, today); } catch (e) {} try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + kDay, today); } catch (e) {} }
 function escS(s) {
 return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-function fmtMD(ds) {
-const p = String(ds || '').split('-');
-return p.length === 3 ? ((+p[1]) + '月' + (+p[2]) + '日') : ds;
 }
 function closePop() {
 const m = document.getElementById('cal-day-mask');
@@ -46465,15 +46671,56 @@ if (m) m.remove();
 function openCalPage() {
 const calApp = document.querySelector('.app[data-app="calendar"]');
 const editing = Array.from(document.querySelectorAll('.app-grid')).some(g => g.classList.contains('editing'));
-if (editing) return;
+if (editing || !page) return;
 document.querySelectorAll('.page').forEach(p => p.hidden = true);
 page.hidden = false;
 viewM = -1;
 selDate = todayStr();
 render();
 }
+function buildBody() {
+const nm = store.get('lbl-partner') || 'TA';
+let e = null;
+try { e = getToday() || getDayEntry(today); } catch (err) { e = null; }
+let md = null;
+try { md = window.moodDiaryToday ? window.moodDiaryToday() : null; } catch (err) { md = null; }
+const lines = [];
+if (e && e.mood) {
+lines.push('今日心情：' + e.mood + (e.cat && e.cat !== e.mood ? '（' + e.cat + '）' : ''));
+if (e.desc) lines.push('心情注解：' + calCleanMsg(e.desc));
+}
+const myMoodSnap = store.get('today-mood-' + today) || '';
+const myMoodDiary = md && md.mine ? (md.mine.e + ' ' + md.mine.n) : '';
+const myMood = myMoodSnap || myMoodDiary;
+if (myMood) lines.push('我的心情：' + myMood);
+if (md && md.ta) lines.push(nm + ' 的心情日记：' + md.ta.e + ' ' + md.ta.n);
+if (e && e.activity) lines.push(nm + ' 正在：' + e.activity);
+const mt = calMsgText(today);
+if (mt) { lines.push(''); lines.push(nm + ' 留言：'); lines.push(mt); }
+const memo = store.get('memo-' + today);
+if (memo) { lines.push(''); lines.push('我的备忘：' + memo); }
+if (!lines.length) lines.push('今天还没有记录，去日历里写一句吧');
+return { title: nm + ' 的今日心情日历', body: lines.join('\n') };
+}
+let retry = 0;
 function show() {
-if (document.getElementById('cal-day-mask')) return;
+if (done || document.getElementById('cal-day-mask')) return;
+try { if (store.get(kDay) === today) { done = true; return; } } catch (e) {}
+try {
+const mm = document.getElementById('modal-mask');
+const tc = document.getElementById('tc-mask');
+if (((mm && !mm.hidden) || (tc && !tc.hidden)) && retry < 3) {
+retry++;
+const cidShow = window.__activeCid || 'default';
+const phone0 = document.getElementById('page-phone');
+setTimeout(function () {
+if ((window.__activeCid || 'default') !== cidShow) return;
+if (phone0 && isShown(phone0)) show();
+}, 20000);
+return;
+}
+} catch (e) {}
+const info = buildBody();
 const mask = document.createElement('div');
 mask.id = 'cal-day-mask';
 mask.style.cssText = 'position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.30);display:flex;' +
@@ -46483,17 +46730,13 @@ const box = document.createElement('div');
 box.id = 'cal-day-pop';
 box.style.cssText = 'width:min(340px,100%);max-height:74vh;overflow:auto;background:rgba(255,255,255,.98);' +
 'border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:16px 16px 14px;box-sizing:border-box;text-align:left;';
-const nm = store.get('lbl-partner') || 'TA';
-const moodTxt = e2.mood + (e2.cat && e2.cat !== e2.mood ? '（' + e2.cat + '）' : '');
-const body = '今日心情：' + moodTxt + '\nTA 正在：' + e2.activity +
-'\n\nTA 留言：\n' + calCleanMsg(e2.message);
 box.innerHTML =
 '<div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:#9a8f88;margin-bottom:10px;">' +
-'心情日历 · ' + escS(fmtMD(last)) + '</div>' +
+'心情日历 · ' + escS((function () { const p = today.split('-'); return (+p[1]) + '月' + (+p[2]) + '日'; })()) + ' · 每天只提醒一次</div>' +
 '<div style="font-size:16px;font-weight:700;color:#1c1c20;margin-bottom:8px;">' +
-escS(window.taFit ? window.taFit(nm) : nm) + ' 那天</div>' +
+escS(window.taFit ? window.taFit(info.title) : info.title) + '</div>' +
 '<div style="font-size:13px;line-height:1.75;color:#4a4440;white-space:pre-line;word-break:break-word;">' +
-escS(window.taFit ? window.taFit(body) : body) + '</div>' +
+escS(window.taFit ? window.taFit(info.body) : info.body) + '</div>' +
 '<div style="display:flex;gap:10px;margin-top:16px;">' +
 '<button type="button" id="cal-day-pop-close" style="flex:1;height:40px;border-radius:12px;' +
 'border:1px solid rgba(0,0,0,.12);background:#fff;color:#4a4440;font-size:13px;font-family:inherit;' +
@@ -46504,6 +46747,7 @@ escS(window.taFit ? window.taFit(body) : body) + '</div>' +
 mask.appendChild(box);
 mask.addEventListener('click', function (ev) { if (ev.target === mask) closePop(); });
 document.body.appendChild(mask);
+markShown();
 const c1 = document.getElementById('cal-day-pop-close');
 const c2 = document.getElementById('cal-day-pop-open');
 if (c1) c1.addEventListener('click', closePop);
@@ -46518,6 +46762,12 @@ if (cs.display === 'none' || cs.visibility === 'hidden') return false;
 const r = el.getBoundingClientRect();
 return r.width > 0 && r.height > 0;
 }
+function start() {
+if (done) return;
+let already = false;
+try { already = store.get(kDay) === today; } catch (e) {}
+if (already) { done = true; return; }
+const myCid = window.__activeCid || 'default';
 let waited = 0;
 const iv = setInterval(function () {
 waited += 500;
@@ -46528,15 +46778,25 @@ const phonePage = document.getElementById('page-phone');
 const phoneVisible = isShown(phonePage);
 if (splashGone && phoneVisible) {
 clearInterval(iv);
-markLogin();
 setTimeout(function () {
 if ((window.__activeCid || 'default') !== myCid) return;
 show();
 }, 1200);
 return;
 }
-if (waited >= 60000) { clearInterval(iv); markLogin(); } // 60 秒没进桌面：放弃弹窗，只记登录日
+if (waited >= 60000) { clearInterval(iv); } // 60 秒没进桌面：放弃本次（不算已弹，下次进桌面再弹）
 }, 500);
+}
+if (window.idbGet) {
+const myPrefix = window.activePrefix();
+window.idbGet(myPrefix + ':' + kDay).then(v => {
+if (window.activePrefix() !== myPrefix) return;
+if (v === today) { done = true; return; }
+start();
+}).catch(start);
+} else {
+start();
+}
 })();
 })();
 } catch (__e) { try { console.error("[JS] calendar.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push(String(__e && __e.message || __e)); } })();
@@ -53473,16 +53733,66 @@ dc.main.forEach(function (cat) { if (cat && Array.isArray(cat) && cat.length > 1
 if (!pool.length) return null;
 return pool[Math.floor(Math.random() * pool.length)];
 }
-function tcAdd(t) {
+function tcAdd(t, src) {
 const v = String(t == null ? '' : t).trim();
 if (!v) return;
 const list = tcLoad();
-list.push({ t: v, at: Date.now() });
+list.push({ t: v, at: Date.now(), src: src || '' });
 tcSave(list);
 renderTcLib();
 refreshTcCount();
 return list.length;
 }
+function tcStrip(text) {
+return String(text || '')
+.replace(/(?:sticker|image):?\S+/g, ' ')
+.replace(/data:[^\s]+/g, ' ')
+.replace(/@@m:[0-9a-f]{32}/g, ' ')
+.replace(/https?:\/\/[^\s]+/g, ' ')
+.replace(/〔[^〕]{0,20}撤回[^〕]{0,20}〕/g, ' ')
+.replace(/\s+/g, ' ')
+.trim();
+}
+function tcSegs(text) {
+const s = tcStrip(text);
+if (!s) return [];
+return s.split(/[。！？!?；;，,、\n]/).map(x => x.trim()).filter(x => x.length >= 4 && x.length <= 30);
+}
+function tcCompose(text) {
+const segs = tcSegs(text);
+if (!segs.length) return null;
+const pick = () => segs[Math.floor(Math.random() * segs.length)];
+const mode = Math.floor(Math.random() * 4);
+const a = pick();
+if (mode === 0) return a;                                   // 原句摘抄
+if (mode === 1) {                                           // 截半句 + TA 的语气
+const cut = a.slice(0, Math.max(6, Math.min(a.length, 6 + Math.floor(Math.random() * 8))));
+return cut + ['。', '啊。', '呢。', '，我记下了。'][Math.floor(Math.random() * 4)];
+}
+if (mode === 2 && segs.length > 1) {                        // 两句拼一句
+let b = pick();
+let guard = 0;
+while (b === a && guard++ < 6) b = pick();
+return a + '，' + b;
+}
+const pre = ['你说「', '我记住了：', '这一句——', '嗯，'][Math.floor(Math.random() * 4)];
+return pre + a + (pre.charAt(pre.length - 1) === '「' ? '」' : '');
+}
+window.taCollectExcerpt = function (kind, text) {
+try {
+const prob = kind === '信件' ? 55 : 12;
+if (Math.random() * 100 >= prob) return null;
+const t = tcCompose(text);
+if (!t) return null;
+const list = tcLoad();
+if (list.some(x => x && String(x.t) === t)) return null;    // 同一句不重复收
+const src = kind === '信件' ? '摘自你的信' : '摘自聊天';
+tcAdd(t, src);
+const pname = tcPartnerName();
+tcChatSys(pname + ' 从你的话里留下一句：「' + t + '」（已收进梦角收藏库）');
+return t;
+} catch (e) { return null; }
+};
 function renderTcLib() {
 const el = document.getElementById('tc-lib-list');
 if (!el) return;
@@ -53495,7 +53805,7 @@ el.innerHTML = '';
 list.forEach((it, i) => {
 const row = document.createElement('div');
 row.className = 'ta-row';
-row.innerHTML = '<span class="ta-txt">' + esc(it && it.t ? it.t : '') + ' <span class="tc-known">TA 的收藏</span></span><button class="ta-del" data-idx="' + i + '">✕</button>';
+row.innerHTML = '<span class="ta-txt">' + esc(it && it.t ? it.t : '') + ' <span class="tc-known">' + (it && it.src ? esc(it.src) : 'TA 的收藏') + '</span></span><button class="ta-del" data-idx="' + i + '">✕</button>';
 el.appendChild(row);
 });
 Array.prototype.forEach.call(el.querySelectorAll('.ta-del'), (b) => {
@@ -57210,6 +57520,8 @@ const strip = (s) => { if (typeof s !== 'string') return s; let t = s.replace(/d
 c.content = strip(c.content);
 if (c.myReply) { c.myReply = Object.assign({}, c.myReply); c.myReply.content = strip(c.myReply.content); }
 if (c.partnerReply) { c.partnerReply = Object.assign({}, c.partnerReply); c.partnerReply.content = strip(c.partnerReply.content); }
+if (Array.isArray(c.thread)) c.thread = c.thread.map(x => { if (!x || typeof x !== 'object') return x; const y = Object.assign({}, x); y.content = strip(y.content); return y; });
+if (Array.isArray(c.notes)) c.notes = c.notes.map(x => { if (!x || typeof x !== 'object') return x; const y = Object.assign({}, x); y.q = strip(y.q); y.c = strip(y.c); return y; });
 return c;
 }
 function writeSnap(list, cid) {
@@ -57235,10 +57547,13 @@ let n = 0;
 const a = o && typeof o.content === 'string' ? o.content : '';
 const b = o && o.myReply && typeof o.myReply.content === 'string' ? o.myReply.content : '';
 const c = o && o.partnerReply && typeof o.partnerReply.content === 'string' ? o.partnerReply.content : '';
-return a.length + b.length + c.length;
+n = a.length + b.length + c.length;
+if (o && Array.isArray(o.thread)) o.thread.forEach(x => { n += String((x && x.content) || '').length; });
+return n;
 }
 function hasRealImg(o) {
-const s = [o && o.content, o && o.myReply && o.myReply.content, o && o.partnerReply && o.partnerReply.content].join(' ');
+let s = [o && o.content, o && o.myReply && o.myReply.content, o && o.partnerReply && o.partnerReply.content].join(' ');
+if (o && Array.isArray(o.thread)) o.thread.forEach(x => { s += ' ' + String((x && x.content) || ''); });
 return /data:image\//.test(s || '') || (!!window.mochiMediaIsToken && s.split(' ').some(window.mochiMediaIsToken));
 }
 function mergeLists(a, b) {
@@ -57264,6 +57579,41 @@ else if (x.partnerReply && prev.partnerReply) {
 merged.partnerReply = Object.assign({}, longer(String(x.partnerReply.content||'').length >= String(prev.partnerReply.content||'').length ? x.partnerReply : prev.partnerReply));
 }
 if (x.read || prev.read) merged.read = true;
+const thA = Array.isArray(x.thread) ? x.thread : [];
+const thB = Array.isArray(prev.thread) ? prev.thread : [];
+if (thA.length || thB.length) {
+const seen = {}, th = [];
+thA.concat(thB).forEach(function (r) {
+if (!r || !r.content) return;
+const k = (r.by || '') + '|' + (Number(r.tm) || 0) + '|' + String(r.content).slice(0, 80);
+if (seen[k]) return;
+seen[k] = 1; th.push(r);
+});
+th.sort(function (p, q) { return (Number(p.tm) || 0) - (Number(q.tm) || 0); });
+merged.thread = th;
+}
+const nA = Array.isArray(x.notes) ? x.notes : [];
+const nB = Array.isArray(prev.notes) ? prev.notes : [];
+if (nA.length || nB.length) {
+const seenN = {}, nn = [];
+nA.concat(nB).forEach(function (r) {
+if (!r || !r.q || !r.c) return;
+const k = String(r.q) + '|' + String(r.c);
+if (seenN[k]) return;
+seenN[k] = 1; nn.push(r);
+});
+merged.notes = nn;
+}
+const lkA = x.likes || null, lkB = prev.likes || null;
+if (lkA || lkB) {
+const lk = Object.assign({}, lkB || {}, lkA || {});
+if (lkA && lkB) {
+['me', 'ta'].forEach(function (who) {
+if (lkA[who] && lkB[who]) lk[who] = Math.min(Number(lkA[who]) || 0, Number(lkB[who]) || 0);
+});
+}
+merged.likes = lk;
+}
 map[x.id] = merged;
 };
 (a || []).forEach(put);
@@ -57344,11 +57694,122 @@ let out = escHtml((cleaned || '（图片）').slice(0, 30));
 if (fit && window.taFit) out = window.taFit(out);
 return out;
 }
-function letterPaper(title, content, date, author, fit, retractedCards, byTa) {
+function threadOf(l) {
+if (!l) return [];
+if (Array.isArray(l.thread) && l.thread.length) return l.thread.filter(x => x && x.content);
+const out = [];
+if (l.myReply && l.type !== 'sent' && l.myReply.content) {
+out.push({ by: 'me', content: l.myReply.content, tm: l.myReply.tm, retractedCards: l.myReply.retractedCards, retractByTa: l.retractByTa });
+}
+if (l.partnerReply && l.partnerReply.content) out.push({ by: 'ta', content: l.partnerReply.content, tm: l.partnerReply.tm });
+return out;
+}
+function threadPush(l, entry) {
+const th = threadOf(l).slice();
+th.push(entry);
+l.thread = th;
+if (entry.by === 'me') { if (!l.myReply) l.myReply = { content: entry.content, tm: entry.tm }; }
+else l.partnerReply = { content: entry.content, tm: entry.tm };
+return l;
+}
+function notesOf(l) { return (l && Array.isArray(l.notes)) ? l.notes.filter(n => n && n.q && n.c) : []; }
+function quoteSegs(text) {
+const s = mailCleanDisplay(String(text || '')).replace(/(?:sticker|image):?\S+/g, ' ').replace(/@@m:[0-9a-f]{32}/g, ' ').replace(/data:[^\s]+/g, ' ');
+return s.split(/[。！？!?；;，,、\n]/).map(x => x.trim()).filter(x => x.length >= 2 && x.length <= 40);
+}
+const NOTE_FALLBACK = ['这句我看了很久', '我记住这句了', '看到这里心软了一下', '你写字的时候在想我吗', '这句想抄下来'];
+function pickNoteCard() {
+try {
+const pool = mailCardPool();
+const all = (pool.text || []).concat(pool.defText || []).filter(x => typeof x === 'string' && x.length <= 30 && mailTextOnly(x));
+if (all.length) return all[Math.floor(Math.random() * all.length)];
+} catch (e) {}
+return NOTE_FALLBACK[Math.floor(Math.random() * NOTE_FALLBACK.length)];
+}
+function maybeTaAnnotate(id) {
+if (Math.random() > 0.55) return;
+const delay = 6000 + Math.random() * 26000;
+setTimeout(function () {
+try {
+const list = load();
+const l = list.find(x => x.id === id);
+if (!l) return;
+const segs = quoteSegs(mailCleanDisplay(String(l.content || (l.myReply || {}).content || '')));
+if (!segs.length) return;
+const have = notesOf(l).map(n => n.q);
+const cands = segs.filter(s => have.indexOf(s) < 0);
+if (!cands.length) return;
+const n = 1 + Math.floor(Math.random() * Math.min(3, cands.length));
+const pickIdx = [];
+while (pickIdx.length < n && cands.length) {
+pickIdx.push(cands.splice(Math.floor(Math.random() * cands.length), 1)[0]);
+}
+l.notes = notesOf(l).concat(pickIdx.map(q => ({ q: q, c: pickNoteCard(), tm: Date.now() })));
+save(list);
+render();
+if (viewLetter && viewLetter.id === l.id) openLetter(l);
+toast(partnerName() + ' 在这封信上写了批注');
+} catch (e) {}
+}, delay);
+}
+function maybeTaLike(id, prob) {
+if (Math.random() * 100 >= (prob === undefined ? 45 : prob)) return;
+try {
+const list = load();
+const l = list.find(x => x.id === id);
+if (!l) return;
+l.likes = Object.assign({}, l.likes || {});
+if (l.likes.ta) return;
+l.likes.ta = Date.now();
+save(list);
+if (viewLetter && viewLetter.id === l.id) openLetter(l);
+render();
+toast(partnerName() + ' 给这封信点了赞');
+} catch (e) {}
+}
+window.__mail67 = { threadOf: threadOf, threadPush: threadPush, likesBarHtml: likesBarHtml, quoteSegs: quoteSegs, notesOf: notesOf, mergeLists: mergeLists };
+function letterPaper(title, content, date, author, fit, retractedCards, byTa, notes) {
+let body = renderBody(content, fit, retractedCards, byTa);
+const notesArr = Array.isArray(notes) ? notes.filter(n => n && n.q && n.c) : [];
+const matched = [];
+notesArr.forEach(function (n, i) {
+const q0 = String(n.q);
+let q = q0;
+let at = body.indexOf(q);
+if (at < 0) { q = escHtml(q0); at = body.indexOf(q); }
+if (at < 0) return;
+matched.push({ idx: matched.length + 1, n: n });
+body = body.slice(0, at) + q + '<sup class="mail-note-sup" data-ni="' + i + '">' + matched.length + '</sup>' + body.slice(at + q.length);
+});
+let foot = '';
+if (matched.length) {
+foot = '<div class="mail-notes"><div class="mail-notes-head">' + escHtml(author) + ' 的批注</div>' +
+matched.map(function (m) {
+return '<div class="mail-note-row"><span class="mail-note-idx">' + m.idx + '</span>' +
+'<span class="mail-note-body"><span class="mail-note-quote">「' + escHtml(m.n.q) + '」</span>' +
+'<span class="mail-note-text">' + escHtml(m.n.c) + '</span></span></div>';
+}).join('') + '</div>';
+}
 return '<div class="mail-paper">' +
 '<div class="mail-paper-head"><span class="mail-paper-author">' + escHtml(author) + '</span><span class="mail-paper-date">' + date + '</span></div>' +
 (title ? '<div class="mail-paper-title">' + escHtml(title) + '</div>' : '') +
-'<div class="mail-paper-body">' + renderBody(content, fit, retractedCards, byTa) + '</div>' +
+'<div class="mail-paper-body">' + body + '</div>' +
+foot +
+'</div>';
+}
+function likesBarHtml(l) {
+const lk = (l && l.likes) || {};
+const n = (lk.me ? 1 : 0) + (lk.ta ? 1 : 0);
+const my = store.get('lbl-user') || '我';
+const nm = partnerName();
+const who = [];
+if (lk.me) who.push(my);
+if (lk.ta) who.push(nm);
+return '<div class="mail-likes">' +
+'<button type="button" class="mail-like-btn' + (lk.me ? ' on' : '') + '" id="mail-like-btn">' +
+'<svg viewBox="0 0 24 24" fill="' + (lk.me ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0112 6.4a5.3 5.3 0 019.3 5.6c-1.8 4.3-9.3 9-9.3 9z"/></svg>' +
+(lk.me ? '已赞' : '点赞') + '</button>' +
+'<span class="mail-like-who">' + (n ? escHtml(who.join('、')) + ' 赞过' : '还没有人点赞，点一下试试') + '</span>' +
 '</div>';
 }
 function bindLetterImgClicks(root) {
@@ -57381,20 +57842,27 @@ const name = partnerName();
 const myName = store.get('lbl-user') || '我';
 let html = '';
 if (l.type === 'received' || l.fromMe) {
-let p = letterPaper(l.tt || '来信', l.content, fmtDT(l.tm), l.fromMe ? myName : name, !l.fromMe, l.fromMe ? l.retractedCards : null, l.fromMe ? !!l.retractByTa : false);
+let p = letterPaper(l.tt || '来信', l.content, fmtDT(l.tm), l.fromMe ? myName : name, !l.fromMe, l.fromMe ? l.retractedCards : null, l.fromMe ? !!l.retractByTa : false, notesOf(l));
 if (l.fromMe) p = p.replace('class="mail-paper"', 'class="mail-paper mail-paper-mine" data-role="main"');
 html += p;
 } else if (l.type === 'sent') {
-let p = letterPaper(l.tt || '寄出的信', l.content, fmtDT(l.tm), myName, false, l.retractedCards, !!l.retractByTa);
+let p = letterPaper(l.tt || '寄出的信', l.content, fmtDT(l.tm), myName, false, l.retractedCards, !!l.retractByTa, notesOf(l));
 p = p.replace('class="mail-paper"', 'class="mail-paper mail-paper-mine" data-role="main"');
 html += p;
 }
-if (l.myReply && l.type !== 'sent') {
-let p = letterPaper('我的回信', l.myReply.content, fmtDT(l.myReply.tm), myName, false, l.myReply.retractedCards, !!l.retractByTa);
+const th = threadOf(l);
+let mineN = 0, taN = 0;
+th.forEach(function (r) {
+if (r.by === 'me') {
+mineN++;
+let p = letterPaper((th.length > 1 ? '我的回信 ' + mineN : '我的回信'), r.content, fmtDT(r.tm), myName, false, r.retractedCards, !!r.retractByTa, l.type === 'sent' ? null : notesOf(l));
 p = p.replace('class="mail-paper"', 'class="mail-paper mail-paper-mine" data-role="reply"');
 html += p;
+} else {
+taN++;
+html += letterPaper((th.length > 1 ? '对方的回信 ' + taN : '对方的回信'), r.content, fmtDT(r.tm), name, true);
 }
-if (l.partnerReply) html += letterPaper('对方的回信', l.partnerReply.content, fmtDT(l.partnerReply.tm), name, true);
+});
 const canFav = l.type === 'received';
 let favAlready = false;
 if (canFav) {
@@ -57403,14 +57871,13 @@ const favArr = JSON.parse(store.get('fav-msgs') || '[]');
 favAlready = favArr.some(x => (x.kind || 'msg') === 'mail' && x.mailType === 'received' && (x.text || '') === (l.content || '') && x.ts === l.tm);
 } catch (e) {}
 }
-let footer = '';
-if (canFav && !l.myReply) {
-footer = '<div class="mail-actions"><button class="cc-tool" id="mail-fav-btn">' + (favAlready ? '已收藏' : '收藏来信') + '</button><button class="cc-tool" id="mail-reply-btn">提笔回信</button><button class="cc-tool cc-tool-danger" id="mail-del-btn">删除</button><button class="cc-tool" id="mail-close2">关闭</button></div>';
-} else if (canFav) {
-footer = '<div class="mail-actions"><button class="cc-tool" id="mail-fav-btn">' + (favAlready ? '已收藏' : '收藏来信') + '</button><button class="cc-tool cc-tool-danger" id="mail-del-btn">删除</button><button class="cc-tool" id="mail-close2">关闭</button></div>';
-} else {
-footer = '<div class="mail-actions"><button class="cc-tool cc-tool-danger" id="mail-del-btn">删除</button><button class="cc-tool" id="mail-close2">关闭</button></div>';
-}
+const lastBy = th.length ? th[th.length - 1].by : '';
+const canReplyMore = th.length ? lastBy !== 'me' : (l.type === 'received' && !l.fromMe);
+let footer = '<div class="mail-actions">';
+if (canFav) footer += '<button class="cc-tool" id="mail-fav-btn">' + (favAlready ? '已收藏' : '收藏来信') + '</button>';
+if (canReplyMore) footer += '<button class="cc-tool" id="mail-reply-btn">' + (th.length ? '继续回信' : '提笔回信') + '</button>';
+footer += '<button class="cc-tool cc-tool-danger" id="mail-del-btn">删除</button><button class="cc-tool" id="mail-close2">关闭</button></div>';
+footer += likesBarHtml(l);
 let panelOpened = false;
 try {
 if (window.openTCPanel) {
@@ -57426,8 +57893,10 @@ tcb.innerHTML = html + footer;
 if (!panelOpened && window.openModal) {
 const stripImg = (s) => String(s == null ? '' : s).replace(/(?:sticker|image:)?data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '［图片］');
 let txt = (l.tt ? '【' + l.tt + '】\n' : '') + stripImg(l.content);
-if (l.myReply && l.type !== 'sent') txt += '\n\n—— 我的回信 ——\n' + stripImg(l.myReply.content);
-if (l.partnerReply) txt += '\n\n—— 对方的回信 ——\n' + stripImg(l.partnerReply.content);
+threadOf(l).forEach(function (r) {
+txt += '\n\n—— ' + (r.by === 'me' ? '我的回信' : '对方的回信') + ' ——\n' + stripImg(r.content);
+});
+notesOf(l).forEach(function (n) { txt += '\n\n批注：「' + n.q + '」→ ' + n.c; });
 window.openModal(l.fromMe ? '寄出的信' : '信件', '', () => {}, { noInput: true, staticText: txt });
 }
 bindLetterImgClicks(document.getElementById('tc-body'));
@@ -57455,6 +57924,21 @@ const replyBtn = document.getElementById('mail-reply-btn');
 if (replyBtn) replyBtn.addEventListener('click', () => openReply(l));
 const delBtn = document.getElementById('mail-del-btn');
 if (delBtn) delBtn.addEventListener('click', () => deleteLetter(l));
+const likeBtn = document.getElementById('mail-like-btn');
+if (likeBtn) likeBtn.addEventListener('click', () => {
+try {
+const list = load();
+const idx = list.findIndex(x => x.id === l.id);
+if (idx < 0) return;
+const cur = Object.assign({}, list[idx].likes || {});
+if (cur.me) delete cur.me; else cur.me = Date.now();
+list[idx].likes = cur;
+save(list);
+viewLetter = list[idx];
+openLetter(list[idx]);
+render();
+} catch (e) {}
+});
 const favBtn = document.getElementById('mail-fav-btn');
 if (favBtn) favBtn.addEventListener('click', () => {
 if (!window.addMyFavItem) return;
@@ -57467,8 +57951,8 @@ const rts = Number(r.tm) || (l.tm || Date.now());
 const ok = window.addMyFavItem({ kind: 'mail', mailType: type, title: l.tt || '', text: c, ts: rts });
 if (ok) extra++; else dup++;
 };
-addReply(l.myReply, 'reply-me');
-addReply(l.partnerReply, 'reply-ta');
+const thAll = threadOf(l);
+thAll.forEach(function (r) { addReply(r, r.by === 'me' ? 'reply-me' : 'reply-ta'); });
 if (mainOk) {
 toast('已收藏到我的收藏' + (extra ? '（含 ' + extra + ' 条回信）' : ''));
 favBtn.textContent = '已收藏';
@@ -57505,26 +57989,33 @@ if (input) input.value = '';
 document.getElementById('tc-mask').hidden = true;
 showPage('page-mail-reply');
 }
+let replyLockTs = 0;
 function submitReply() {
 const l = viewLetter;
 if (!l) return;
 const val = readMailVal(document.getElementById('mail-reply-input')).trim();
 if (!val) { toast('回信内容不能为空'); return; }
+if (Date.now() - replyLockTs < 1500) { toast('刚寄出，稍等一下'); return; }
+replyLockTs = Date.now();
 const name = partnerName();
 const list = load();
 const idx = list.findIndex(x => x.id === l.id);
-if (idx >= 0 && !list[idx].myReply) {
-list[idx].myReply = { content: val, tm: Date.now() };
+if (idx >= 0) {
+const cur = list[idx];
+threadPush(cur, { by: 'me', content: val, tm: Date.now() });
 maybeTaMailRetract(l.id);
 const cfg = mailCfg();
 if (Math.random() * 100 < cfg.replyProb) {
 const replyMsg = taLetterContent(cfg);
 const delayMs = (cfg.replyMin + Math.random() * Math.max(1, cfg.replyMax - cfg.replyMin)) * 60000;
 const pending = replyPendingLoad();
-pending.push({ id: l.id, due: Date.now() + delayMs, content: replyMsg });
+pending.push({ id: l.id, due: Date.now() + delayMs, content: replyMsg, n: threadOf(cur).length });
 replyPendingSave(pending);
 }
 save(list);
+maybeTaAnnotate(l.id);
+maybeTaLike(l.id, 35);
+try { if (window.taCollectExcerpt) window.taCollectExcerpt('信件', val); } catch (e) {}
 viewLetter = null;
 showPage('page-mail');
 selectMailTab('in');
@@ -57577,9 +58068,10 @@ if (!p || !p.id) { changed = true; return; }
 const list = load(cid);
 const idx = list.findIndex(x => x.id === p.id);
 if (idx < 0) { changed = true; return; }          // 信件已不存在 → 丢弃计划
-if (list[idx].partnerReply) { changed = true; return; } // 已有 TA 回信 → 丢弃计划
+const thNow = threadOf(list[idx]);
+if (thNow.length && thNow[thNow.length - 1].by === 'ta') { changed = true; return; }
 if (p.due > now) { rest.push(p); return; }        // 未到期 → 保留
-list[idx].partnerReply = { content: p.content, tm: now };
+threadPush(list[idx], { by: 'ta', content: p.content, tm: now });
 save(list, cid);
 notifyMailToChat(cid, name + ' 给你回了信', { mailNotice: true });
 if (cid === (window.__activeCid || 'default') && window.showDeskPopup && !mailPageVisible()) {
@@ -57654,6 +58146,9 @@ const list = load();
 list.unshift(letter);
 save(list);
 maybeTaMailRetract(letter.id);
+maybeTaAnnotate(letter.id);
+maybeTaLike(letter.id, 45);
+try { if (window.taCollectExcerpt) window.taCollectExcerpt('信件', content); } catch (e) {}
 const cfg = mailCfg();
 if (Math.random() * 100 < cfg.replyProb) {
 const replyMsg = taLetterContent(cfg);
@@ -58708,14 +59203,39 @@ const put = p => { if (p && p.id) map[p.id] = map[p.id] ? deepMergePost(map[p.id
 (b || []).forEach(put);
 return Object.keys(map).map(k => map[k]).sort((x, y) => (y.ts || 0) - (x.ts || 0));
 }
+let _loadRawCache = null, _loadArrCache = null, _loadPrefixCache = '';
+let _favRawCache = null, _favTsCache = null, _favPrefixCache = '';
+function favFeedTsSet() {
+let raw = null, pf = '';
+try { pf = window.activePrefix(); raw = window.activeStore().get('fav-msgs') || '[]'; } catch (e) { raw = '[]'; }
+if (raw === _favRawCache && _favTsCache && pf === _favPrefixCache) return _favTsCache;
+const s = {};
+try {
+const fav = JSON.parse(raw);
+if (Array.isArray(fav)) fav.forEach(function (f) { if (f && (f.kind || '') === 'feed' && f.by !== 'ta' && f.ts) s[f.ts] = 1; });
+} catch (e) {}
+_favRawCache = raw; _favTsCache = s; _favPrefixCache = pf;
+return s;
+}
 function load() {
 let list = [];
 const raw = store.get(KEY);
+let curPrefix = '';
+try { curPrefix = window.activePrefix(); } catch (e) {}
 if (raw !== null) {
+if (raw === _loadRawCache && _loadArrCache && curPrefix === _loadPrefixCache) {
+list = _loadArrCache.slice();   // 浅拷贝：调用方 push/splice 不污染缓存
+} else {
 try {
 const a = JSON.parse(raw);
-if (Array.isArray(a)) list = a.map(normPost);
+if (Array.isArray(a)) {
+list = a.map(normPost);
+_loadRawCache = raw;
+_loadArrCache = list.slice();
+_loadPrefixCache = curPrefix;
+}
 } catch (e) {}
+}
 }
 if (!list.length) {
 try {
@@ -58787,6 +59307,7 @@ if (c && Array.isArray(c.replies)) for (let k = 0; k < c.replies.length; k++) { 
 }
 }
 const raw = JSON.stringify(arr);
+try { _loadRawCache = raw; _loadArrCache = arr.slice(); } catch (e) {}
 if (!feedDbReady) {
 try { feedPending = arr.slice(); } catch (e) {}
 if (arr.length) {
@@ -58806,7 +59327,7 @@ scheduleSnap(arr);
 function avHtml(data, cls) {
 const c = cls || 'feed-av';
 return data
-? '<div class="' + c + '"><img src="' + attrEsc(data) + '" alt=""></div>'
+? '<div class="' + c + '"><img src="' + attrEsc(data) + '" alt="" loading="lazy" decoding="async"></div>'
 : '<div class="' + c + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></div>';
 }
 const TA_COMMENT_POOL = ['收到啦~', '我看到了！', '这条动态好可爱', '记住啦', '我也是这么想的', '嗯嗯，说得对'];
@@ -58867,7 +59388,7 @@ return str.replace(RE, function (all, pre, src) {
 if (src.indexOf('http') === 0 && pre !== 'sticker:' && pre !== 'image:') {
 return fitSeg(all); // 普通网址（无附图前缀）按文本保留
 }
-return '<img class="feed-inline-img" src="' + attrEsc(src) + '" alt="表情">';
+return '<img class="feed-inline-img" src="' + attrEsc(src) + '" alt="表情" loading="lazy" decoding="async">';
 });
 }
 function makePicker(arr) {
@@ -59069,8 +59590,8 @@ return safeBg(store.get('feed-ta-cover'), 'feed-ta-cover', store);
 }
 function favFeedHas(p) {
 try {
-const fav = JSON.parse(window.activeStore().get('fav-msgs') || '[]');
-return Array.isArray(fav) && fav.some(f => (f.kind || '') === 'feed' && f.by !== 'ta' && f.ts === (p.ts || 0));
+const set = favFeedTsSet();
+return !!set[p.ts || 0];
 } catch (e) { return false; }
 }
 function postCardHtml(p, name) {
@@ -61301,24 +61822,55 @@ return out;
 (function () {
 const uid = window.activePrefix();
 const store = window.activeStore();
+function histParse(v) {
+try {
+const a = typeof v === 'string' ? JSON.parse(v) : v;
+return Array.isArray(a) ? a : [];
+} catch (e) { return []; }
+}
+function histMerge(a, b) {
+const map = {};
+const put = (x) => {
+if (!x || typeof x !== 'object') return;
+const k = String(x.ts || 0) + '|' + String(x.text || '');
+if (!map[k]) map[k] = x;
+};
+(a || []).forEach(put);
+(b || []).forEach(put);
+return Object.keys(map).map(k => map[k]).sort((x, y) => (Number(y.ts) || 0) - (Number(x.ts) || 0));
+}
 function pushHist(key, text) {
 try {
-const list = JSON.parse(store.get(key) || '[]');
-list.unshift({ text: text, ts: Date.now() });
+const local = histParse(store.get(key));
+const write = (base) => {
+const list = histMerge(base, [{ text: text, ts: Date.now() }]);
 if (list.length > 99999) list.length = 99999; // v3.65：解除上限
-store.set(key, JSON.stringify(list));
+try { store.set(key, JSON.stringify(list)); } catch (e) {}
 try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + key, JSON.stringify(list)); } catch (e) {}
+};
+if (local.length) { write(local); return; }
+if (window.idbGet) {
+const myPrefix = window.activePrefix();
+window.idbGet(myPrefix + ':' + key).then(v => {
+if (window.activePrefix() !== myPrefix) return;
+write(histMerge(histParse(v), local));
+}).catch(() => write(local));
+} else {
+write(local);
+}
 } catch (e) {}
 }
 function restoreHist(key) {
 try {
-if (window.idbGet && !store.get(key)) {
+if (window.idbGet) {
 const myPrefix = window.activePrefix();
 window.idbGet(myPrefix + ':' + key).then(v => {
 if (window.activePrefix() !== myPrefix) return;
 if (!v) return;
-try { store.set(key, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {}
-});
+const merged = histMerge(histParse(store.get(key)), histParse(v));
+if (!merged.length) return;
+try { store.set(key, JSON.stringify(merged)); } catch (e) {}
+}).catch(() => {});
 }
 } catch (e) {}
 }
@@ -80855,17 +81407,107 @@ el.__timer = setTimeout(() => { el.className = 'cc-toast'; }, 1800);
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function dkey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function moodByEmoji(e) { return MOODS.find(m => m.e === e) || null; }
-function loadAll() {
-try {
-const v = JSON.parse(store().get(KEY) || 'null');
-if (v && v.d && typeof v.d === 'object') return v;
-} catch (e) {}
+const MOOD_NAME2EMOJI = {
+'开心': '😊', '快乐': '😄', '甜蜜': '🥰', '想你': '🥰', '温柔': '😌', '平静': '😌',
+'充实': '😄', '忙碌': '😴', '困': '😴', '疲惫': '😴', '低落': '😔', '难过': '😢',
+'烦躁': '😡', '不舒服': '🤒'
+};
+let _mem = null;          // 权威内存副本（LS + IDB 合并后的唯一真相）
+let _hydrating = false;
+let _hydrated = false;
+const _pending = [];      // 水合完成前保存的数据（水合后统一落盘）
+function normData(v) {
+if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+if (v && v.d && typeof v.d === 'object' && !Array.isArray(v.d)) return { d: v.d };
 return { d: {} };
 }
-function saveAll(data) {
-try { store().set(KEY, JSON.stringify(data)); } catch (e) {}
-try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + KEY, JSON.stringify(data)); } catch (e) {}
+function readLs() { try { return normData(store().get(KEY)); } catch (e) { return { d: {} }; } }
+function mergeData(a, b) {
+const out = { d: {} };
+const put = (src) => {
+const dd = (src && src.d) || {};
+Object.keys(dd).forEach(k => {
+const rec = dd[k];
+if (!rec || typeof rec !== 'object') return;
+const prev = out.d[k];
+if (!prev) { out.d[k] = rec; return; }
+if ((Number(rec.ts) || 0) >= (Number(prev.ts) || 0)) out.d[k] = rec;
+});
+};
+put(a); put(b);
+return out;
 }
+function persist(data) {
+const raw = JSON.stringify(data);
+try { store().set(KEY, raw); } catch (e) {}
+try { if (window.idbSet) window.idbSet(window.activePrefix() + ':' + KEY, raw); } catch (e) {}
+}
+function repairFromHistory(data) {
+try {
+const list = JSON.parse(store().get('mood-history') || '[]');
+if (!Array.isArray(list) || !list.length) return 0;
+let fixed = 0;
+for (let i = list.length - 1; i >= 0; i--) {
+const x = list[i];
+if (!x || !x.ts || !x.text) continue;
+const k = dkey(new Date(x.ts));
+const emo = moodByEmoji(x.text) ? x.text : (MOOD_NAME2EMOJI[String(x.text).trim()] || '');
+if (!emo) continue;
+if (data.d[k]) continue;
+data.d[k] = { m: emo, n: String(x.text).trim(), ts: Number(x.ts) || 0 };
+fixed++;
+}
+return fixed;
+} catch (e) { return 0; }
+}
+function flushPending() {
+if (!_pending.length) return;
+const merged = _pending.reduce((acc, x) => mergeData(acc, x), _mem || { d: {} });
+_pending.length = 0;
+_mem = merged;
+persist(merged);
+}
+function hydrate() {
+if (_hydrated || _hydrating) return;
+_hydrating = true;
+const prefix = window.activePrefix();
+_mem = mergeData(_mem || { d: {} }, readLs());
+const finish = () => {
+if (window.activePrefix() !== prefix) { _hydrating = false; return; }
+try { repairFromHistory(_mem); } catch (e) {}
+persist(_mem);
+_hydrating = false; _hydrated = true;
+flushPending();
+try {
+const pg = document.getElementById('page-mood');
+if (pg && !pg.hidden) { renderToday(); renderMonth(); }
+} catch (e) {}
+try { document.dispatchEvent(new Event('mochi-mood-diary-hydrated')); } catch (e) {}
+};
+if (!window.idbGet) { finish(); return; }
+try {
+window.idbGet(prefix + ':' + KEY).then(raw => {
+if (window.activePrefix() !== prefix) { _hydrating = false; return; }
+_mem = mergeData(_mem, normData(raw));
+finish();
+}).catch(finish);
+} catch (e) { finish(); }
+}
+function loadAll() {
+if (_mem) return _mem;
+_mem = readLs();
+hydrate();
+return _mem;
+}
+function saveAll(data) {
+const merged = mergeData(_mem || { d: {} }, normData(data));
+_mem = merged;
+if (_hydrated) { persist(merged); return; }
+try { store().set(KEY, JSON.stringify(merged)); } catch (e) {}
+_pending.push(merged);
+hydrate();
+}
+hydrate();
 function hashStr(s) {
 let h = 5381;
 for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
@@ -81073,6 +81715,18 @@ renderMonth();
 } catch (e) {}
 });
 window.openMoodDiary = openMoodDiary;
+document.addEventListener('contact-switched', function () {
+try { _mem = null; _hydrated = false; _hydrating = false; _pending.length = 0; } catch (e) {}
+setTimeout(function () { try { hydrate(); } catch (e) {} }, 0);
+});
+window.moodDiaryRepair = function () {
+try {
+_hydrated = false;
+_hydrating = false;
+hydrate();
+return true;
+} catch (e) { return false; }
+};
 window.moodDiaryToday = function () {
 try {
 const k = dkey(new Date());
@@ -83316,7 +83970,66 @@ function autoReloadAllowed() {
 try { if (document.visibilityState === 'hidden') return true; } catch (e) {}
 return !_userActTs;
 }
-window.__pwaAutoUpgradeTest = { allowed: function () { return autoReloadAllowed(); } };
+window.__pwaAutoUpgradeTest = {
+allowed: function () { return autoReloadAllowed(); },
+guardGet: function (k) { return guardGet(k); },
+guardSet: function (k, v) { return guardSet(k, v); },
+hydrate: function (ks, ms) { return guardHydrate(ks, ms); }
+};
+const GUARD_NS = 'xy-home-v2';
+const GUARD_MEM = Object.create(null);
+let guardPromise = null;
+function guardStoreHandle() {
+try { return (typeof window.xyStore === 'function') ? window.xyStore(GUARD_NS) : null; } catch (e) { return null; }
+}
+function guardGet(k) {
+if (k in GUARD_MEM) return GUARD_MEM[k];
+const st = guardStoreHandle();
+if (st) {
+try { const v = st.get(k); if (v !== null && v !== undefined) { GUARD_MEM[k] = String(v); return GUARD_MEM[k]; } } catch (e) {}
+} else {
+try { const v2 = localStorage.getItem(GUARD_NS + ':' + k); if (v2 !== null) { GUARD_MEM[k] = String(v2); return GUARD_MEM[k]; } } catch (e2) {}
+}
+return null;
+}
+function guardSet(k, v) {
+const s = (v === null || v === undefined) ? '' : String(v);
+GUARD_MEM[k] = s;
+const st = guardStoreHandle();
+if (st) { try { st.set(k, s); } catch (e) {} } // 内存 + 直写 IDB + LS 尽力
+else { try { localStorage.setItem(GUARD_NS + ':' + k, s); } catch (e2) {} }
+return true;
+}
+function guardHydrate(keys, ms) {
+if (guardPromise) return guardPromise;
+const list = keys.slice();
+guardPromise = new Promise(function (resolve) {
+let left = list.length;
+let settled = false;
+const done = function () { if (settled) return; settled = true; resolve(); };
+if (!left) { done(); return; }
+setTimeout(done, ms || 1800); // IDB 挂起也不能把判定拖住
+list.forEach(function (k) {
+if (guardGet(k) !== null) { if (--left <= 0) done(); return; }
+let p = null;
+try { p = (typeof window.idbGet === 'function') ? window.idbGet(GUARD_NS + ':' + k) : null; } catch (e) { p = null; }
+if (!p || typeof p.then !== 'function') { if (--left <= 0) done(); return; }
+p.then(function (v) {
+if (v !== null && v !== undefined && !(k in GUARD_MEM)) GUARD_MEM[k] = String(v);
+if (--left <= 0) done();
+}).catch(function () { if (--left <= 0) done(); });
+});
+});
+return guardPromise;
+}
+function autoUpgradeQuietNow() {
+try { if (document.visibilityState === 'hidden') return true; } catch (e) {}
+try {
+const sp = document.getElementById('splash');
+if (sp && !sp.classList.contains('hide')) return true;
+} catch (e) {}
+return false;
+}
 let _prMsg = null;
 function pagePrecacheThenReload(ackTs) {
 var barTxt = document.querySelector('#ver-update-bar .vub-txt');
@@ -83411,17 +84124,18 @@ doReload();
 } catch (e) { doReload(); }
 }
 const VER_ACK_KEY = 'xy-home-v2:ver-update-ack-ts';
+const VER_ACK_SUFFIX = VER_ACK_KEY.slice('xy-home-v2:'.length);
 const VER_NOTIFY_KEY = 'xy-home-v2:ver-update-notify';
 let _verBarShown = false;
 function verAckTs() {
 try {
-const v = localStorage.getItem(VER_ACK_KEY);
+const v = guardGet(VER_ACK_SUFFIX);
 const n = Number(v);
 return (v && !isNaN(n) && n > 0) ? n : 0;
 } catch (e) { return 0; }
 }
 function verMarkAck(ts) {
-try { localStorage.setItem(VER_ACK_KEY, String(ts > 0 ? ts : Date.now())); } catch (e) {}
+try { guardSet(VER_ACK_SUFFIX, String(ts > 0 ? ts : Date.now())); } catch (e) {}
 }
 function verShouldNotify(ts) {
 const n = Number(ts);
@@ -83522,7 +84236,11 @@ if (document.visibilityState === 'visible') checkVersion();
 });
 document.addEventListener('pageshow', function (e) {
 if (e.persisted) return;
-fetchJson('./version.json?v=' + Date.now(), 5000).then(function (d) {
+Promise.all([
+fetchJson('./version.json?v=' + Date.now(), 5000),
+guardHydrate([AUTO_TS_SUFFIX, AUTO_BUDGET_SUFFIX, VER_ACK_SUFFIX], 1800)
+]).then(function (arr) {
+const d = arr[0];
 const ts = Number(d && d.ts);
 if (!ts || isNaN(ts)) return;
 if (!baseGot) { baseTs = ts; baseGot = true; return; }
@@ -83605,9 +84323,12 @@ if (!ts || isNaN(ts) || ts > localTs) showVerBar(ts);
 const AUTO_UPGRADE_KEY = 'xy-home-v2:auto-upgrade-session';
 const AUTO_UPGRADE_TS_KEY = 'xy-home-v2:auto-upgrade-ts';
 const AUTO_UPGRADE_BUDGET_KEY = 'xy-home-v2:auto-upgrade-budget';
+const AUTO_TS_SUFFIX = AUTO_UPGRADE_TS_KEY.slice('xy-home-v2:'.length);
+const AUTO_BUDGET_SUFFIX = AUTO_UPGRADE_BUDGET_KEY.slice('xy-home-v2:'.length);
+let _autoUpgradeThisPage = false;
 function autoUpgradeTried(autoTs) {
 try {
-const raw = localStorage.getItem(AUTO_UPGRADE_TS_KEY);
+const raw = guardGet(AUTO_TS_SUFFIX);
 if (!raw) return false;
 const o = JSON.parse(raw) || {};
 if (!o.ts || Number(o.ts) < Number(autoTs)) return false;
@@ -83615,11 +84336,11 @@ return (Date.now() - (Number(o.t) || 0)) < 21600000;
 } catch (e) { return false; }
 }
 function markAutoUpgradeTried(autoTs) {
-try { localStorage.setItem(AUTO_UPGRADE_TS_KEY, JSON.stringify({ ts: Number(autoTs) || 0, t: Date.now() })); } catch (e) {}
+try { guardSet(AUTO_TS_SUFFIX, JSON.stringify({ ts: Number(autoTs) || 0, t: Date.now() })); } catch (e) {}
 }
 function autoReloadBudgetOk() {
 try {
-const raw = sessionStorage.getItem(AUTO_UPGRADE_BUDGET_KEY);
+const raw = guardGet(AUTO_BUDGET_SUFFIX);
 if (!raw) return true;
 const o = JSON.parse(raw) || {};
 if (Date.now() - (Number(o.t) || 0) > 600000) return true;
@@ -83630,18 +84351,21 @@ function bumpAutoReloadBudget() {
 try {
 const now = Date.now();
 let o = {};
-try { o = JSON.parse(sessionStorage.getItem(AUTO_UPGRADE_BUDGET_KEY) || '{}') || {}; } catch (x) { o = {}; }
+try { o = JSON.parse(guardGet(AUTO_BUDGET_SUFFIX) || '{}') || {}; } catch (x) { o = {}; }
 const n = (now - (Number(o.t) || 0) <= 600000) ? (Number(o.n) || 0) : 0;
-sessionStorage.setItem(AUTO_UPGRADE_BUDGET_KEY, JSON.stringify({ t: now, n: n + 1 }));
+guardSet(AUTO_BUDGET_SUFFIX, JSON.stringify({ t: now, n: n + 1 }));
 } catch (e) {}
 }
 function tryAutoUpgrade(autoTs) {
 if (!Number(autoTs)) return false;
+if (_autoUpgradeThisPage) return false;
 if (autoUpgradeTried(autoTs) || !autoReloadBudgetOk()) return false;
+if (!autoUpgradeQuietNow()) return false;
+_autoUpgradeThisPage = true;
 try {
 if (sessionStorage.getItem(AUTO_UPGRADE_KEY)) return false;
 sessionStorage.setItem(AUTO_UPGRADE_KEY, String(Date.now()));
-} catch (e) { return false; }
+} catch (e) { /* sessionStorage 不可写时靠 _autoUpgradeThisPage 兜住 */ }
 if (navigator.serviceWorker && navigator.serviceWorker.controller) {
 if (!autoReloadAllowed()) return false;
 markAutoUpgradeTried(autoTs);
@@ -88043,4 +88767,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mx39y7vi -->
+<!-- __MOCHI_EOF__ mxoocoqy -->
