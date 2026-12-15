@@ -8993,9 +8993,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797342830132">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797344327689">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-15 21:53<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-15 22:18<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -29254,6 +29254,31 @@ eg.forEach(g => (g[1] || []).forEach(c => { if (isOff && isOff('emoji', c)) retu
 }
 }
 } catch (e) {}
+function taCollectedTexts() {
+try {
+const st = window.activeStore ? window.activeStore() : null;
+const raw = st ? st.get('ta-collect-lib') : null;
+if (!raw) return [];
+const arr = JSON.parse(raw);
+if (!Array.isArray(arr)) return [];
+return arr.map(x => (x && typeof x === 'object') ? x.t : x)
+.filter(x => typeof x === 'string' && x.trim())
+.map(x => x.trim());
+} catch (e) { return []; }
+}
+window.getTaCollectedTexts = taCollectedTexts;
+try {
+const tcCards = taCollectedTexts();
+if (tcCards.length) {
+const tcSeen = new Set(text);
+tcCards.forEach(t => {
+if (!t || t.length > 120) return;
+if (t.indexOf('data:') === 0 || t.indexOf('@@m:') === 0 || t.indexOf('|||') >= 0) return;
+if (tcSeen.has(t)) return;
+tcSeen.add(t); text.push(t);
+});
+}
+} catch (e) {}
 return { text, kaomoji, emoji, sticker, image, voice, poke };
 }
 window.getPool = getPool;
@@ -29344,6 +29369,7 @@ return [
 'voice=' + P.voice.length,
 'poke=' + P.poke.length,
 '自定义字卡=' + customRaw.length,
+'收藏库字卡=' + (window.getTaCollectedTexts ? window.getTaCollectedTexts().length : '?'),
 '默认总开关=' + cfg.enabled,
 '聊天使用=' + (window.defaultCardUse ? window.defaultCardUse('chat') : '?'),
 '主字卡=' + (window.defaultCardCat ? window.defaultCardCat('main') : '?'),
@@ -89056,4 +89082,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxorijhw -->
+<!-- __MOCHI_EOF__ mxosen0p -->
