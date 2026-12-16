@@ -6733,6 +6733,10 @@ padding:max(env(safe-area-inset-top, 0px), 22px) 18px max(env(safe-area-inset-bo
 .msg-tarot-body { flex: 1 1 auto; min-width: 0; }
 .msg-tarot-name { font-size: 13px; font-weight: 600; color: #111; letter-spacing: .5px; }
 .msg-tarot-mean { font-size: 12px; color: #8a8a8a; line-height: 1.6; margin-top: 3px; }
+.msg-tarot-love { font-size: 12px; color: #6f6f75; line-height: 1.65; margin-top: 6px; }
+.msg-tarot-advice { font-size: 12px; color: #9a7f58; line-height: 1.65; margin-top: 4px; }
+[data-theme="dark"] .msg-tarot-love { color: #a5a5ab; }
+[data-theme="dark"] .msg-tarot-advice { color: #c8ab80; }
 .msg-tarot-sum { font-size: 12px; color: #6f6f75; line-height: 1.7; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(0,0,0,.08); }
 [data-theme="dark"] .msg-tarot-card { background: #1c1c1e; border-color: rgba(255,255,255,.08); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 [data-theme="dark"] .msg-tarot-ico { background: rgba(255,255,255,.08); color: #f2f2f2; }
@@ -8993,9 +8997,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797344327689">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1797421935234">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-15 22:18<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-16 19:52<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -11116,8 +11120,8 @@ animation: ppSpot 1.7s ease-in-out;
           <!-- v3.68.x（2026-12-15）：梦角收藏字卡入库概率（聊天基础值；信件按 4 倍，封顶 100） -->
           <div class="gs-title">梦角收藏字卡（摘句入库）</div>
           <div class="set-group glass">
-            <div class="gs-row"><span>摘句收藏概率</span><div class="stepper" data-k="tc-collect-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="tc-collect-prob-val" readonly><button class="stp-max">+</button></div></div>
-            <div class="gs-sub">TA 在聊天里从你说的话中摘一句、写进「字卡库 → 梦角收藏库」的概率（默认 12%）；信件内容更长，按本值的 4 倍摘（封顶 100%）。调到 0 = 不再收藏；调高 = 收得更勤，同时 TA 按随机概率划掉旧卡的机会也会变多。</div>
+            <div class="gs-row"><span>摘句收藏概率上限</span><div class="stepper" data-k="tc-collect-prob" data-min="0" data-max="100" data-step="5"><button class="stp-min">−</button><input class="stp-val" id="tc-collect-prob-val" readonly><button class="stp-max">+</button></div></div>
+            <div class="gs-sub">每次收藏前，TA 会先在这个上限内随机抽一个概率值再掷签，命中与否完全随机（不是固定阈值）。默认上限 12；信件内容更长，上限按 4 倍计（封顶 100）。调到 0 = 不再收藏；调高 = 收藏更频繁，TA 自主取消收藏的次数也会同步变多。</div>
           </div>
           <div class="gs-title">梦角自由造句（截字重造句）</div>
           <div class="set-group glass">
@@ -28309,7 +28313,7 @@ return 0;
 }
 const TA_OUTBOX_KEY = 'ta-outbox';
 function taOutboxRead() { try { const a = JSON.parse(localStorage.getItem(TA_OUTBOX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function taOutboxWrite(arr) { try { localStorage.setItem(TA_OUTBOX_KEY, JSON.stringify(arr.slice(-999))); } catch (e) {} }
+function taOutboxWrite(arr) { try { localStorage.setItem(TA_OUTBOX_KEY, JSON.stringify(arr.slice(-240))); } catch (e) {} }
 window.taOutboxPush = function (entry) {
 try {
 if (!entry || typeof entry.text !== 'string' || !entry.text) return;
@@ -28321,8 +28325,10 @@ taOutboxWrite(arr);
 window.taOutboxDrop = function (sig) {
 try { if (!sig) return; taOutboxWrite(taOutboxRead().filter(j => j.sig !== sig)); } catch (e) {}
 };
-window.taOutboxFlush = function () {
+let _outboxDripTimer = null;
+window.taOutboxFlush = function (perRound) {
 try {
+if (!window.__mochiDataReady) return;
 const arr = taOutboxRead();
 if (!arr.length) return;
 const kept = [];
@@ -28340,17 +28346,22 @@ kept.push(j);
 taOutboxWrite(kept);
 if (!kept.length) return;
 const myCid = window.__activeCid || 'default';
-for (let i = 0; i < kept.length; i++) {
-(function (idx, entry) {
+const n = Math.max(1, Math.min(8, Number(perRound) || 4));
+const batch = kept.slice(0, n);
+batch.forEach(function (entry, idx) {
 setTimeout(function () {
 try {
-if ((window.__activeCid || 'default') !== myCid) return;
-const m = addIn(entry.text, { type: entry.type === 'image' ? 'image' : undefined, initiative: !!entry.initiative });
-try { if (m) window.taOutboxDrop(entry.sig); } catch (e) {}
+if (document.visibilityState === 'hidden') return;              // 后台不渲染，等回前台
+if ((window.__activeCid || 'default') !== myCid) return;        // 已切桌面，留在队列
+const m = addIn(entry.text, { type: entry.type === 'image' ? 'image' : undefined, initiative: !!entry.initiative, silent: true });
+if (m) window.taOutboxDrop(entry.sig);
 } catch (e) {}
-}, 1200 + idx * 2000);
-})(i, kept[i]);
+if (idx === batch.length - 1 && taOutboxRead().length) {
+if (_outboxDripTimer) clearTimeout(_outboxDripTimer);
+_outboxDripTimer = setTimeout(function () { _outboxDripTimer = null; try { window.taOutboxFlush(4); } catch (e) {} }, 3200);
 }
+}, 1200 + idx * 2600);
+});
 } catch (e) {}
 };
 let authLoadedPrefix = null;
@@ -28511,6 +28522,38 @@ window.addEventListener('beforeunload', flushSave);
 document.addEventListener('visibilitychange', () => {
 if (document.visibilityState === 'hidden') flushSave();
 else if (deskMsgEl && !deskMsgEl.hidden) hideDeskMsg();
+});
+} catch (e) {}
+let __bgHiddenAt = 0;
+function taResumeLeaveWords(gapMs) {
+try {
+if (!window.__mochiDataReady) return 0;
+if (cfgn(cfg(), 'as-en', 1) !== 1) return 0;
+if (window.MochiPresence && window.MochiPresence.isAvailable && !window.MochiPresence.isAvailable(window.__activeCid || 'default')) return 0;
+const n = Math.max(1, Math.min(3, Math.floor(gapMs / (20 * 60 * 1000)))); // 每 20 分钟约 1 条，封顶 3 条
+if (taOutboxRead().length >= 12) return 0;                                      // 队列已积压就不再追加
+const pool = getPool();
+const used = {};
+let added = 0;
+for (let i = 0; i < n; i++) {
+const txt = pick(pool.text) || '刚刚想起你。';
+if (!txt || used[txt]) continue;
+used[txt] = 1;
+const sig = Date.now() + '|bg' + i + '|' + Math.random().toString(36).slice(2, 6);
+window.taOutboxPush({ sig: sig, text: txt, type: 'text', ts: Date.now(), initiative: true });
+added++;
+}
+return added;
+} catch (e) { return 0; }
+}
+window.taResumeLeaveWords = taResumeLeaveWords;
+try {
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'hidden') { __bgHiddenAt = Date.now(); return; }
+const gap = __bgHiddenAt ? (Date.now() - __bgHiddenAt) : 0;
+__bgHiddenAt = 0;
+if (gap > 8 * 60 * 1000) { try { taResumeLeaveWords(gap); } catch (e) {} }
+setTimeout(function () { try { if (window.taOutboxFlush) window.taOutboxFlush(4); } catch (e) {} }, 1500);
 });
 } catch (e) {}
 window.getChatMsgs = function () { return msgs; };
@@ -30547,9 +30590,14 @@ let tList = '';
 (rec.tarotCards || []).forEach(function (c) {
 if (!c) return;
 const mean = window.taFit ? window.taFit(c.meaning || '') : (c.meaning || '');
+const love = c.love ? (window.taFit ? window.taFit(c.love) : c.love) : '';
+const advice = c.advice ? (window.taFit ? window.taFit(c.advice) : c.advice) : '';
 tList += '<div class="msg-tarot-item"><div class="msg-tarot-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (tIcons[c.icon] || '') + '</svg></div>' +
 '<div class="msg-tarot-body"><div class="msg-tarot-name">' + escTxt(c.name || '') + (c.rev ? '（逆）' : '') + '</div>' +
-'<div class="msg-tarot-mean">' + escTxt(mean) + '</div></div></div>';
+'<div class="msg-tarot-mean">' + escTxt(mean) + '</div>' +
+(love ? '<div class="msg-tarot-love">感情：' + escTxt(love) + '</div>' : '') +
+(advice ? '<div class="msg-tarot-advice">' + escTxt(advice) + '</div>' : '') +
+'</div></div>';
 });
 const tSum = rec.tarotSummary ? (window.taFit ? window.taFit(rec.tarotSummary) : rec.tarotSummary) : '';
 m.innerHTML = '<div class="msg-tarot-card">' +
@@ -32661,23 +32709,23 @@ text = '{me} ' + action;
 }
 addRec({ side: 'in', text: text, special: 'poke' });
 if (window.logFish) window.logFish();
+try {
+const _pc = cfg();
+if (Number(_pc['poke-auto']) === 1) {
 setTimeout(() => {
 const c2 = cfg();
-if (hit(c2['rn-prob'])) {
-addIn('', { special: 'read' });
-return;
-}
+if (hit(c2['rn-prob'])) { addIn('', { special: 'read' }); return; }
 showTyping();
 setTimeout(() => {
 hideTyping();
 if (hit(c2['touch-prob'])) { performPoke(); return; }
 const r = genOneReply(c2);
 const m2 = addIn(r.text, { type: r.type });
-if (hit(c2['rc-prob'])) {
-setTimeout(() => { retractMsg(m2, 'in'); }, 900);
-}
+if (hit(c2['rc-prob'])) { setTimeout(() => { retractMsg(m2, 'in'); }, 900); }
 }, randInt(800, 2000));
 }, randInt(600, 1200));
+}
+} catch (e) {}
 }
 function savePokePref() {
 try { store.set('poke-tab', pokeMode); } catch (e) {}
@@ -47055,6 +47103,56 @@ const TAROT = [
 { name: '星币王后', icon: 'queen', pos: '务实滋养，持家有道。', neg: '操劳过度，忽视情感。', detail: '她把日子过成了花园。照顾好现实，也照顾好心情。' },
 { name: '星币国王', icon: 'king', pos: '富足稳健，事业有成。', neg: '守财固执，物欲至上。', detail: '他坐拥丰饶。责任与收获并存，是享受成果的时候。' }
 ];
+const TAROT_LOVE = {
+'愚人': '感情里适合从零开始：一次坦白的邀约、一个没计划过的见面，都可能成为起点；怕的是只心动不迈步。',
+'魔术师': '你有能力把关系往前推一步。主动开口、主动安排，会比等对方猜更有效；别只停在想象里。',
+'女祭司': '这段关系里有没说出口的部分。先别追问，观察与直觉会告诉你对方真正的心意。',
+'皇后': '温柔与照顾是这段关系的主色。被爱包围的时候，也要允许自己被照顾，而不是一味付出。',
+'皇帝': '稳定感是现在的关键。说到做到、给出明确的边界与承诺，比甜言蜜语更让人安心。',
+'教皇': '这段感情适合走「正经流程」：见朋友、谈未来、把关系放到阳光下，会比暧昧更长久。',
+'恋人': '心的选择已经摆到面前。诚实面对自己更想靠近谁，别用体贴拖延真正的答案。',
+'战车': '想推进就别停在原地。明确表达、主动争取，关系会随你的行动往前走。',
+'力量': '柔软比强硬更有用。用耐心接住对方的情绪，这段关系会慢慢变得更稳。',
+'隐士': '彼此都需要一点独处空间。暂时的安静不是疏远，是为了想清楚再靠近。',
+'命运之轮': '关系的节奏正在变化。顺势而为，别死守旧模式，新的阶段会自己打开。',
+'正义': '感情里需要一次公平的对话。把付出与期待摊开讲清楚，关系才不会失衡。',
+'倒吊人': '卡住的地方换个角度看。先放下「一定要现在有答案」，反而会看清彼此。',
+'死神': '旧的相处方式该结束了。告别消耗人的模式，关系才有机会真正重启。',
+'节制': '慢一点、稳一点。把节奏调成两个人都舒服的频率，比一时热烈更长久。',
+'恶魔': '留意让你上瘾的依赖感。真正的亲密不是捆绑，看清这一点会轻松很多。',
+'高塔': '一次冲突或坦白可能打破表面的平静。别怕，塌掉的是假象，留下的是真的。',
+'星星': '希望还在。把心愿说出口，也给对方一点时间，温柔会慢慢回流。',
+'月亮': '不安多半来自猜测。别在情绪里下结论，等看清事实再决定要不要靠近。',
+'太阳': '光明正大的喜欢最动人。大方表达、坦荡相处，这段关系会暖起来。',
+'审判': '该面对的旧账要清算。把误会说开、把心意讲明，关系会迎来一次重生。',
+'世界': '一段关系走到了完整的位置。庆祝现在的圆满，也准备迎接下一个阶段。'
+};
+const TAROT_SUIT_LOVE = {
+'权杖': '感情里行动力很足，主动一点会更有进展；注意别让热情变成催促。',
+'圣杯': '情感流动顺畅，适合谈心与表达；把真实的感受说出来，回应会比想象中温柔。',
+'宝剑': '需要用理性把话说清楚。沟通时少一点锋利，多一点解释，误会会少很多。',
+'星币': '感情落在日常里。一起吃饭、一起做事，这些具体的小事就是安全感的来源。'
+};
+const TAROT_ADVICE = [
+'建议：今天主动说一句真心话，别等对方先开口。',
+'建议：把想做的事拆小一步，先完成最容易的那件。',
+'建议：先照顾好自己的情绪，再谈关系里的对错。',
+'建议：给对方一点回应的时间，别用猜测代替沟通。',
+'建议：把模糊的期待说具体，关系会立刻清楚很多。',
+'建议：允许自己慢一点，稳下来的选择更可靠。',
+'建议：把注意力放回当下，别为还没发生的事耗神。',
+'建议：做一件让自己开心的小事，运气会跟着回来。'
+];
+function tarotReading(c, rev) {
+let love = TAROT_LOVE[c.name] || '';
+if (!love) {
+const suit = ['权杖', '圣杯', '宝剑', '星币'].find(k => String(c.name).indexOf(k) === 0);
+love = TAROT_SUIT_LOVE[suit] || '这张牌提醒你，把注意力放回真实的感受上，别被表面的热闹带走。';
+}
+if (rev) love += '（逆位：这股能量在内部打转，先把自己理顺，再谈靠近。）';
+const advice = TAROT_ADVICE[Math.floor(Math.random() * TAROT_ADVICE.length)];
+return { love: love, advice: advice };
+}
 const TAROT_ICONS = {
 sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 wand: '<path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
@@ -47304,7 +47402,8 @@ const c = remaining[idx];
 remaining = remaining.slice(0, idx).concat(remaining.slice(idx + 1));
 let rev = false, meaning = c.meaning;
 if (isTarot) { rev = Math.random() > 0.5; meaning = rev ? c.neg : c.pos; }
-results.push({ name: c.name, icon: c.icon, rev: rev, meaning: meaning, detail: c.detail || '' });
+const _rd = isTarot ? tarotReading(c, rev) : null;
+results.push({ name: c.name, icon: c.icon, rev: rev, meaning: meaning, detail: c.detail || '', love: _rd ? _rd.love : '', advice: _rd ? _rd.advice : '' });
 renderGrid();
 const dc = document.createElement('div');
 dc.className = 'div-drawn-card';
@@ -47637,7 +47736,8 @@ for (let i = 0; i < n && pool.length; i++) {
 const k = Math.floor(Math.random() * pool.length);
 const c = pool.splice(k, 1)[0];
 const rev = Math.random() < 0.5;                // 正逆位各半
-out.push({ name: c.name, icon: c.icon, rev: rev, meaning: rev ? c.neg : c.pos, detail: c.detail });
+const rd = tarotReading(c, rev);
+out.push({ name: c.name, icon: c.icon, rev: rev, meaning: rev ? c.neg : c.pos, detail: c.detail, love: rd.love, advice: rd.advice });
 }
 return out;
 }
@@ -54035,14 +54135,15 @@ return pre + a + (pre.charAt(pre.length - 1) === '「' ? '」' : '');
 }
 window.taCollectExcerpt = function (kind, text) {
 try {
-let base = 12;
+let cap = 12;
 try {
 const rc = window.replyCfg ? window.replyCfg() : null;
-if (rc && rc['tc-collect-prob'] !== undefined && !isNaN(Number(rc['tc-collect-prob']))) base = Number(rc['tc-collect-prob']);
+if (rc && rc['tc-collect-prob'] !== undefined && !isNaN(Number(rc['tc-collect-prob']))) cap = Number(rc['tc-collect-prob']);
 } catch (e) {}
-base = Math.max(0, Math.min(100, base));
-const prob = kind === '信件' ? Math.min(100, base * 4) : base;
-if (prob <= 0) return null;
+cap = Math.max(0, Math.min(100, cap));
+if (kind === '信件') cap = Math.min(100, cap * 4);
+if (cap <= 0) return null;
+const prob = Math.random() * cap;                 // 本次随机概率值
 if (Math.random() * 100 >= prob) return null;
 const t = tcCompose(text);
 if (!t) return null;
@@ -54056,11 +54157,10 @@ tcTaPrune(t);
 return t;
 } catch (e) { return null; }
 };
-function tcTaPrune(keepText) {
+function tcPickPrune(keepText) {
 try {
 const list = tcLoad();
 if (list.length < 2) return null;
-if (Math.random() >= Math.random()) return null;
 const pool = list.filter(x => x && String(x.t) !== String(keepText == null ? '' : keepText));
 const arr = pool.length ? pool : list;
 const victim = arr[Math.floor(Math.random() * arr.length)];
@@ -54068,8 +54168,34 @@ if (!victim) return null;
 tcSave(list.filter(x => x !== victim));
 renderTcLib();
 refreshTcCount();
-tcChatSys(tcPartnerName() + ' 把收藏里的一句划掉了：「' + victim.t + '」');
 return victim.t;
+} catch (e) { return null; }
+}
+window.taAutoPruneCollected = function () {
+try {
+if (tcLoad().length < 2) return null;
+const prob = Math.random() * 100;              // 本次随机概率值
+if (Math.random() * 100 >= prob) return null;  // 平均一半机会触发
+const t = tcPickPrune('');
+if (t) { try { tcChatSys(tcPartnerName() + ' 自己取消了收藏：「' + t + '」'); } catch (e) {} }
+return t;
+} catch (e) { return null; }
+};
+(function tcAutoPruneLoop() {
+const tick = function () {
+try { window.taAutoPruneCollected(); } catch (e) {}
+setTimeout(tick, (10 + Math.random() * 50) * 60 * 1000); // 10~60 分钟随机
+};
+setTimeout(tick, (3 + Math.random() * 12) * 60 * 1000);
+})();
+function tcTaPrune(keepText) {
+try {
+const list = tcLoad();
+if (list.length < 2) return null;
+if (Math.random() >= Math.random()) return null;
+const t = tcPickPrune(keepText);
+if (t) tcChatSys(tcPartnerName() + ' 把收藏里的一句划掉了：「' + t + '」');
+return t;
 } catch (e) { return null; }
 }
 window.taPruneCollectedCard = function () { return tcTaPrune(''); };
@@ -55315,11 +55441,13 @@ if (!Array.isArray(arr) || !arr.length) return 0;
 const cur = window.__activeCid || 'default';
 const remain = [];
 let delivered = 0;
+const MAX_PER_DRAIN = 8;
 for (let i = 0; i < arr.length; i++) {
 const it = arr[i];
 if (!it || typeof it.t !== 'string' || !it.t.trim()) continue;
 if (!it.ts || Date.now() - it.ts > PSYNC_SNAP_TTL) continue;   // 过期丢弃
 if ((it.cid || 'default') !== cur) { remain.push(it); continue; } // 别的桌面的留着
+if (delivered >= MAX_PER_DRAIN) { remain.push(it); continue; }    // 本轮配额用完，留到下一轮
 let dup = false;                                               // 防重复：最近 10 条同文本 30 分钟内视为已投递
 try {
 const msgs = window.getChatMsgs ? window.getChatMsgs() : null;
@@ -55333,6 +55461,9 @@ if (m && m.side === 'in' && m.text === it.t && Math.abs((m.ts || 0) - it.ts) < 3
 if (!dup) { try { window.chatAddIn(it.t, { initiative: 1, silent: true }); delivered++; } catch (e) {} }
 }
 try { await window.idbSet(PSYNC_QUEUE_KEY, remain); } catch (e) {}
+if (remain.length && delivered >= MAX_PER_DRAIN && document.visibilityState !== 'hidden') {
+setTimeout(function () { try { drainPsyncQueue(false); } catch (e) {} }, 25000);
+}
 return delivered;
 }
 window.__psyncDrain = function (force) { return drainPsyncQueue(force === true); };
@@ -58048,7 +58179,7 @@ render();
 toast(partnerName() + ' 给这封信点了赞');
 } catch (e) {}
 }
-window.__mail67 = { threadOf: threadOf, threadPush: threadPush, likesBarHtml: likesBarHtml, quoteSegs: quoteSegs, notesOf: notesOf, mergeLists: mergeLists };
+window.__mail67 = { threadOf: threadOf, threadPush: threadPush, likesBarHtml: likesBarHtml, quoteSegs: quoteSegs, notesOf: notesOf, mergeLists: mergeLists, taLike: maybeTaLike, load: load, save: save };
 function letterPaper(title, content, date, author, fit, retractedCards, byTa, notes) {
 let body = renderBody(content, fit, retractedCards, byTa);
 const notesArr = Array.isArray(notes) ? notes.filter(n => n && n.q && n.c) : [];
@@ -89082,4 +89213,4 @@ lastHeal: his
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxosen0p -->
+<!-- __MOCHI_EOF__ mxq2m1du -->
