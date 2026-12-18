@@ -1,13 +1,13 @@
-// ===== Mochi Service Worker：离线缓存 + 网络优先 =====
-// v3.5.54：CACHE 名由 build.mjs 每次构建自动更新（mochi-<时间戳>），
+// ===== Lovelucky Service Worker：离线缓存 + 网络优先 =====
+// v3.5.54：CACHE 名由 build.mjs 每次构建自动更新（lovelucky-<时间戳>），
 // 新版本部署后旧缓存自动失效 → 强制更新到最新版
 // v3.6.x：网络优先 + 超时兜底。GitHub Pages 在国内网络经常慢/卡，原实现
 // fetch/addAll 均无超时——SW 卡在 installing 时 Chrome 安卓「安装到桌面」
 // 会一直显示「正在安装」永不完成（WebAPK 安装要经 SW 拉 start_url/图标）。
 // 现在每个请求最多等 NETWORK_TIMEOUT 毫秒，超时立即回退缓存（没缓存则快速
 // 失败），SW 最迟约 10 秒内必然激活，安装/加载都不再无限挂起。
-const CACHE = 'mochi-mxq2m1du';
-const BUILD_INFO = '部署于 2026-12-16 19:52';
+const CACHE = 'lovelucky-mxtcfzby';
+const BUILD_INFO = '部署于 2026-12-19 02:50';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 // v3.10.x：网络优先超时从 8000 → 3500ms。GitHub Pages 国内访问经常 >8s，
 // 原 8s 超时导致手机端 fetch 频繁超时 → 回退 SW 缓存旧 index.html → 用户永远
@@ -33,11 +33,11 @@ function fetchWithTimeout(req, ms) {
   });
 }
 
-// v3.28.x：缓存版本号。CACHE 名固定为 mochi-<构建时间戳 base36>（build.mjs 每次
+// v3.28.x：缓存版本号。CACHE 名固定为 lovelucky-<构建时间戳 base36>（build.mjs 每次
 // 构建替换），时间戳单调递增 → base36 数值越大 = 越新的构建。跨旧版回退选缓存时
 // 按此排序取最新，杜绝「慢网络回退到任意旧缓存 → 退回旧版布局/白屏」。
 function cacheVersion(name) {
-  const m = /^mochi-([a-z0-9]+)$/.exec(String(name || ''));
+  const m = /^lovelucky-([a-z0-9]+)$/.exec(String(name || ''));
   if (m) {
     const v = parseInt(m[1], 36);
     if (!isNaN(v)) return v;
@@ -53,11 +53,11 @@ function cacheVersion(name) {
 // （pwa.js 更新器也在尾部块里）。此后每次导航回退都命中这份残缺缓存 → 反复发作。
 // 防线：任何 index.html 进缓存前必须通过 isCompleteHtml 校验（含 EOF 标记，由
 // build.mjs 写在产物最尾部 + template.html 末尾锚点元素双保险），截断体一律丢弃。
-// 注意：模板注释/说明里也会出现 __MOCHI_EOF__ 字样，但它们在 <style>/<body> 前部，
+// 注意：模板注释/说明里也会出现 __LOVELUCKY_EOF__ 字样，但它们在 <style>/<body> 前部，
 // 末尾截断必然同时丢掉「文档最末字节处的带版本号兜底标记」，故校验用带 buildStamp
-// 的完整形式 `<!-- __MOCHI_EOF__ <stamp> -->`，与正文里的说明文字不混淆。
-const HTML_EOF_MARKER = '__MOCHI_EOF__';
-const HTML_EOF_STAMPED = /<!-- __MOCHI_EOF__ [a-z0-9]+ -->/;
+// 的完整形式 `<!-- __LOVELUCKY_EOF__ <stamp> -->`，与正文里的说明文字不混淆。
+const HTML_EOF_MARKER = '__LOVELUCKY_EOF__';
+const HTML_EOF_STAMPED = /<!-- __LOVELUCKY_EOF__ [a-z0-9]+ -->/;
 // 只对导航文档做校验（./ / ./index.html / 任何以 index.html 结尾的请求）
 function isIndexUrl(url) {
   const p = String(url);
@@ -89,9 +89,9 @@ function bootPage() {
     "document.documentElement.setAttribute('data-theme','dark');}catch(e){}" +
     "var h=document.getElementById('bh-s');var done=false;" +
     "function go(){if(done)return;done=true;" +
-    "try{var n=parseInt(sessionStorage.getItem('mochi-boot-n')||'0',10);" +
+    "try{var n=parseInt(sessionStorage.getItem('lovelucky-boot-n')||'0',10);" +
     "if(n>=3){if(h)h.textContent='网络仍不稳定，请稍后点下面重试';return;}" +
-    "sessionStorage.setItem('mochi-boot-n',''+(n+1));}catch(e){}" +
+    "sessionStorage.setItem('lovelucky-boot-n',''+(n+1));}catch(e){}" +
     "location.reload();}" +
     "try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){" +
     "if(e.data&&e.data.type==='BOOT_READY')go();});}catch(e2){}" +
@@ -122,7 +122,7 @@ function bootPage() {
 const IDX_OK_KEY = './index.ok';
 // FIX 2026-11-30（手机端「频繁刷新」根因①：版本比对维度错位）：
 // 原 refreshIndexIfNewer 拿 version.json 的 epoch 毫秒 ts 去比 buildStampOf(CACHE)——
-// 后者是缓存名 mochi-<base36> 解析出的哈希数（≈1.9e12 量级），跟 ts 不同量纲且常更大，
+// 后者是缓存名 lovelucky-<base36> 解析出的哈希数（≈1.9e12 量级），跟 ts 不同量纲且常更大，
 // 结果「永远判定已是最新」→ 后台刷新从不下载新 index；页面每次冷启动都读到旧 ts，
 // 再走 pageshow 自动升级 reload（弱网下预取又常失败）→ 表现为每次打开都刷一遍。
 // 现在落一份 index.ts 哨兵（值 = 该份 index.html 里 data-build-ts 的 epoch 毫秒），
@@ -158,7 +158,7 @@ function readIndexOk(c) {
   return c.match(IDX_OK_KEY).then((m) => (m ? m.text().catch(() => '') : '')).catch(() => '');
 }
 function buildStampOf(name) {
-  const m = /^mochi-([a-z0-9]+)$/.exec(String(name || ''));
+  const m = /^lovelucky-([a-z0-9]+)$/.exec(String(name || ''));
   return m ? (parseInt(m[1], 36) || 0) : 0;
 }
 
@@ -379,7 +379,7 @@ self.addEventListener('fetch', (e) => {
   if (u.pathname.endsWith('/version.json') || u.pathname.endsWith('/notice.json')) return;
   // FIX 2026-09-10 #280 刷新黑屏卡顿收口①（华为畅享20Pro+Edge 等多机型「刷新黑屏卡顿几分钟」）：
   // 媒体池令牌渲染解析失败/未完成时 img.src 短暂（或失败路径下长期）保持 '@@m:<hash>' 裸令牌，
-  // 浏览器把它当相对路径解析成同源 URL 发真实网络请求（诊断实证 资源加载失败 …/mochi/@@m:<md5>）。
+  // 浏览器把它当相对路径解析成同源 URL 发真实网络请求（诊断实证 资源加载失败 …/lovelucky/@@m:<md5>）。
   // GitHub Pages 国内弱网下每个都要挂 30s~几分钟才失败（#202 失败占位要等 error 事件才能上），
   // 还挤占同源并发连接拖累 version.json/notice.json 等正常资源。这类路径永远不可能是真实资源
   // （令牌只是内部引用，真数据在 IDB xy-home-v2:media:<hash>），本地立即 404：error 毫秒级
@@ -489,10 +489,10 @@ self.addEventListener('fetch', (e) => {
             return res.clone().text().then((t) => {
               if (isCompleteHtml(t)) {
                 // v3.26.x #136：导航成功统一写 canonical './index.html' 键——原写 req.url 键
-                // （如 .../mochi/），而离线兜底只 match('./index.html')（= .../mochi/index.html），
+                // （如 .../lovelucky/），而离线兜底只 match('./index.html')（= .../lovelucky/index.html），
                 // 键不一致时缓存里明明有完整 index 也兜不住 → 网络不可达（GitHub Pages 被
                 // 墙/超时，vivo+Chrome #136 现场实测 version.json 拉取失败）时导航兜底落空，
-                // Chrome 错误页顶头就是站点 mochi 字母图标，用户看到「单独 mochi 字母图、进不去」。
+                // Chrome 错误页顶头就是站点 lovelucky 字母图标，用户看到「单独 lovelucky 字母图、进不去」。
                 caches.open(CACHE).then((c) => c.put('./index.html', res.clone()));
                 // FIX 2026-11-30：同步落 index.ts 构建戳（与 version.json 同量纲），
                 // 下次导航的版本比对才成立（详见 refreshIndexIfNewer 注释）
@@ -537,7 +537,7 @@ self.addEventListener('fetch', (e) => {
           // FIX 2026-09-03 #143：导航命中先验 content-type——历史版本曾把任何成功体（含
           // icon-512.png 图标）一律写进 canonical './index.html' 键（见下方重试写点），
           // PNG 占位后离线导航第一级 match 就命中图片 = 浏览器把 PNG 当文档渲染，整页
-          // 只有一张 mochi 字母图（一加Ace2+Edge 实测，#136 vivo 家族复发）；且图片文档
+          // 只有一张 lovelucky 字母图（一加Ace2+Edge 实测，#136 vivo 家族复发）；且图片文档
           // 不跑任何 JS，#134 完整性自检在图片页上无法触发，用户卡死到网络恢复为止。
           // 非 HTML 缓存一律当未命中处理，放行去后面的旧缓存扫描/网络重试（仅导航做此
           // 校验，图标等资源的自身缓存回退不受影响）。
@@ -568,7 +568,7 @@ self.addEventListener('fetch', (e) => {
             if (res && res.ok && req.mode === 'navigate') {
               // FIX 2026-09-03 #143：此重试同时接住非导航请求（慢网络下的图标等）。
               // 原实现把任何成功体一律写 canonical './index.html' 键且不过完整性校验，
-              // 双漏洞：① icon-512.png 写进 index 键 = 上述「整页 mochi 字母图」根因；
+              // 双漏洞：① icon-512.png 写进 index 键 = 上述「整页 lovelucky 字母图」根因；
               // ② 截断 HTML 绕过 #134 铁律（该路径是四处写缓存点之外漏挂校验的第 5 处）。
               // 现仅导航请求才写 canonical 键，且必须过 isCompleteHtml；非导航资源只
               // 透传不落盘（图标缓存由主成功路径按自身键写入，绝不污染 index 键）。
@@ -603,12 +603,12 @@ self.addEventListener('fetch', (e) => {
 
 const PSYNC_SNAP_KEY = 'xy-home-v2:psync-snap';
 const PSYNC_QUEUE_KEY = 'xy-home-v2:psync-queue';
-const PSYNC_TAG = 'mochi-ta-msg';
+const PSYNC_TAG = 'lovelucky-ta-msg';
 const PSYNC_SNAP_TTL = 7 * 24 * 60 * 60 * 1000; // 快照 7 天未刷新（长期没开应用）不再打扰
 
 function psyncOpenDb() {
   return new Promise(function (resolve, reject) {
-    var req = indexedDB.open('mochi-db', 1);
+    var req = indexedDB.open('lovelucky-db', 1);
     req.onupgradeneeded = function () { try { req.result.createObjectStore('kv'); } catch (e) {} };
     req.onsuccess = function () { resolve(req.result); };
     req.onerror = function () { reject(req.error || new Error('psync idb open fail')); };
@@ -671,7 +671,7 @@ self.addEventListener('notificationclick', function (e) {
     if (cs && cs.length) {
       const c = cs[0];
       try { await c.focus(); } catch (x) {}
-      try { c.postMessage({ type: 'MOCHI_NOTIFY_CLICK', tag: tag }); } catch (x) {}
+      try { c.postMessage({ type: 'LOVELUCKY_NOTIFY_CLICK', tag: tag }); } catch (x) {}
       return;
     }
     try {
@@ -680,7 +680,7 @@ self.addEventListener('notificationclick', function (e) {
         // 新开窗口页面脚本可能尚未注册 message 监听，重试几次
         for (let i = 0; i < 3; i++) {
           await new Promise(function (r) { setTimeout(r, 800); });
-          try { w.postMessage({ type: 'MOCHI_NOTIFY_CLICK', tag: tag }); } catch (x) { break; }
+          try { w.postMessage({ type: 'LOVELUCKY_NOTIFY_CLICK', tag: tag }); } catch (x) { break; }
         }
       }
     } catch (x) {}

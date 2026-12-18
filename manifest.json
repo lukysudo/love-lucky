@@ -1,7 +1,7 @@
 {
   "name": "love lucky 字卡",
   "short_name": "love lucky",
-  "description": "情侣专属的淡粉字卡聊天模拟器（love lucky）。改自 Mochi 字卡 · 原作者：小红书@言序（1842523578）。",
+  "description": "love lucky · 情侣专属的陪伴字卡聊天模拟器，纯本地保存、无需联网。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
