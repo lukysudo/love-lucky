@@ -4750,6 +4750,17 @@ color:#6b625c; font-size:12px; font-family:inherit; cursor:pointer;
 }
 .mail-like-btn.on { background:#ffe6ef; border-color:rgba(214,84,138,.45); color:#c2406c; }
 .mail-like-who { font-size:11px; color:var(--muted); }
+#mail-coread-slot { padding:0 12px; }
+#mail-coread-slot:empty { display:none; }
+.mail-coread-card {
+margin:10px 0 4px; padding:12px 14px; border-radius:14px;
+background:linear-gradient(135deg,#fff6fa,#f4f1ff); border:1px solid rgba(214,84,138,.22);
+}
+.mail-coread-t { font-size:13px; font-weight:700; color:#a83a62; }
+.mail-coread-s { font-size:11px; color:var(--muted); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mail-coread-btns { display:flex; gap:8px; margin-top:10px; }
+.mail-coread-head { font-size:12px; font-weight:700; color:#a83a62; margin-bottom:8px; letter-spacing:.03em; }
+.mail-coread-tip { font-size:11px; color:var(--muted); text-align:center; padding:6px 0 2px; }
 .mail-reply-form { margin-bottom:8px; }
 .mail-reply-hint { font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; }
 .mail-write-hint { font-size:12px; color:var(--muted); text-align:center; padding:10px 0; }
@@ -5898,6 +5909,47 @@ margin-top: 6px; font-size: 44px; font-weight: 800; letter-spacing: 4px;
 color: var(--ink); line-height: 1.1;
 }
 .cj-hero-range { margin-top: 2px; font-size: 12px; color: rgba(0,0,0,.5); letter-spacing: .3px; }
+.cj-kb {
+margin: 14px 0 18px; padding: 14px 14px 12px; border-radius: 16px;
+background: var(--card-bg, rgba(255,255,255,.95));
+border: 1px solid var(--card-border, rgba(0,0,0,.08));
+}
+.cj-kb-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cj-kb-title { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: .4px; }
+.cj-kb-sub { font-size: 11px; color: rgba(0,0,0,.45); }
+.cj-kb-askrow { display: flex; gap: 8px; margin-top: 10px; }
+.cj-kb-input {
+flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 12px;
+border-radius: 11px; border: 1px solid rgba(0,0,0,.12); background: #fff;
+font-size: 13px; font-family: inherit; color: var(--ink); outline: none;
+}
+.cj-kb-input:focus { border-color: rgba(180,80,120,.5); }
+.cj-kb-send { width: 76px; margin-top: 0; flex: 0 0 auto; height: 36px; padding: 0; border-radius: 11px; }
+.cj-kb-screen { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fbf8f4; border: 1px solid rgba(0,0,0,.07); }
+.cj-kb-screen-top { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: rgba(0,0,0,.45); }
+.cj-kb-live { color: #b03a63; }
+.cj-kb-text { margin-top: 6px; min-height: 22px; font-size: 14px; line-height: 22px; color: #2c2630; word-break: break-word; }
+.cj-kb-text::after { content: '|'; color: #b03a63; animation: cjkbBlink .8s steps(1) infinite; }
+.cj-kb.done .cj-kb-text::after { content: ''; }
+@keyframes cjkbBlink { 50% { opacity: 0; } }
+.cj-kb-keys { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.cj-kb-row { display: flex; gap: 4px; justify-content: center; }
+.cj-kb-key {
+flex: 1 1 0; min-width: 0; height: 30px; border-radius: 7px;
+display: flex; align-items: center; justify-content: center;
+background: #fff; border: 1px solid rgba(0,0,0,.1);
+font-size: 12px; color: #4a4340; font-family: inherit;
+transition: background .08s ease, transform .08s ease;
+}
+.cj-kb-key.wide { flex: 2.6 1 0; font-size: 10px; color: rgba(0,0,0,.45); }
+.cj-kb-key.hit { background: #ffe3ec; border-color: rgba(214,84,138,.55); color: #b03a63; transform: translateY(1px); }
+.cj-kb-zh { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #fdf3f7; border: 1px dashed rgba(214,84,138,.35); font-size: 12.5px; line-height: 1.8; color: #7a3d57; }
+.cj-kb-zh b { font-weight: 700; color: #b03a63; }
+[data-theme="dark"] .cj-kb-screen { background: #221f28; border-color: var(--dark-border); }
+[data-theme="dark"] .cj-kb-text { color: #e8e2dc; }
+[data-theme="dark"] .cj-kb-key { background: #2b2830; border-color: var(--dark-border); color: #ddd6cf; }
+[data-theme="dark"] .cj-kb-key.hit { background: #4a2b3a; color: #ffc7dc; }
+[data-theme="dark"] .cj-kb-zh { background: #2a2228; }
 .cj-card {
 margin-bottom: 10px; padding: 14px 16px 12px;
 background: var(--card-bg, rgba(255,255,255,.95));
@@ -8685,6 +8737,14 @@ font-family:inherit;
 transition:all .35s ease;
 }
 .sleep-mask[hidden] { display:none; }
+.sleep-mask.shower-mode {
+background:linear-gradient(180deg,#f4fbff 0%, #e6f3fb 55%, #dcecf8 100%);
+color:#3f6480;
+}
+.sleep-mask.shower-mode .sleep-av-face { background:rgba(255,255,255,.72); border-color:rgba(120,170,205,.45); }
+.sleep-mask.shower-mode .sleep-title,
+.sleep-mask.shower-mode .sleep-status { color:#2f5e7d; }
+.sleep-mask.shower-mode .sleep-heart { color:#7fb6d6; }
 .sleep-mask.mini {
 inset:auto; right:14px; bottom:88px;
 width:210px; height:264px; border-radius:20px;
@@ -8994,9 +9054,9 @@ animation: ppSpot 1.7s ease-in-out;
       </div>
     </div>
     <div class="splash-footcard">
-      <div class="splash-ver" id="splash-ver" data-build-ts="1797621424831">
+      <div class="splash-ver" id="splash-ver" data-build-ts="1798306091204">
         <span class="sv-app">love lucky <b>v3.50.0</b></span>
-        <span class="sv-deploy">部署于 2026-12-19 03:17<span id="splash-ver-live"></span></span>
+        <span class="sv-deploy">部署于 2026-12-27 01:28<span id="splash-ver-live"></span></span>
       </div>
       <div class="splash-loading" id="splash-loading">正在加载数据…</div>
       <div class="splash-enter-hint" id="splash-enter-hint" hidden>勾选后即可进入</div>
@@ -12065,6 +12125,8 @@ animation: ppSpot 1.7s ease-in-out;
         <button class="fav-tab" data-mtab="write">写封信</button>
         <button class="fav-tab" data-mtab="data">信件数据</button>
       </div>
+      <!-- v3.70.x：一起读邀请卡（梦角随机邀请共读某封信） -->
+      <div id="mail-coread-slot"></div>
       <div class="cal-scroll">
         <div class="cal-card glass" data-mpanel="in">
           <div id="mail-in-list"></div>
@@ -13439,6 +13501,23 @@ animation: ppSpot 1.7s ease-in-out;
         <div class="cj-today-title">今日</div>
         <div class="cj-today-note">每次打开，TA们会重新选择今天可能的样子。</div>
         <div id="cj-today"></div>
+        <!-- v3.71.x（2026-12-26）：键盘代打——我方提问，梦角替我在键盘上敲出回答并附翻译 -->
+        <div class="cj-kb glass" id="cj-kb">
+          <div class="cj-kb-head">
+            <span class="cj-kb-title">键盘代打</span>
+            <span class="cj-kb-sub">问一句，TA 替你敲键盘回答，再翻给你听</span>
+          </div>
+          <div class="cj-kb-askrow">
+            <input class="cj-kb-input" id="cj-kb-q" type="text" maxlength="60" placeholder="想问 TA 什么？比如：今天想我了吗">
+            <button class="cj-go cj-kb-send" id="cj-kb-ask" type="button">发问</button>
+          </div>
+          <div class="cj-kb-screen" id="cj-kb-screen" hidden>
+            <div class="cj-kb-screen-top"><span id="cj-kb-who">TA</span><span class="cj-kb-live" id="cj-kb-live">正在替你敲键盘…</span></div>
+            <div class="cj-kb-text" id="cj-kb-text"></div>
+          </div>
+          <div class="cj-kb-keys" id="cj-kb-keys"></div>
+          <div class="cj-kb-zh" id="cj-kb-zh" hidden></div>
+        </div>
       </div>
       <div class="gs-scroll cj-scroll" id="cj-detail" hidden>
         <button class="cj-detail-back" id="cj-detail-back" type="button">‹ 返回</button>
@@ -13753,6 +13832,11 @@ animation: ppSpot 1.7s ease-in-out;
           <button class="more-item" id="more-vloc" data-mcat="ask" title="虚拟定位（发一个位置给 TA）">
             <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
             <span>虚拟定位</span>
+          </button>
+          <!-- v3.71.x（2026-12-26）需求一：一起洗澡（夜间随机邀请，功能同睡眠陪伴） -->
+          <button class="more-item" id="more-shower" data-mcat="ask" title="一起洗澡（夜间随机邀请）">
+            <span class="mi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16"/><path d="M6 13V6.5A2.5 2.5 0 018.5 4h.7"/><path d="M12 4.5h.01"/><path d="M9 17v.6M12 17v1.6M15 17v.6M7 19.5v.6M10.5 20.5v.6M14 20v.8"/></svg></span>
+            <span>一起洗澡</span>
           </button>
         </div>
       </div>
@@ -14229,10 +14313,11 @@ var cntReq = db.transaction('kv', 'readonly').objectStore('kv').count();
 cntReq.onerror = function () { fin(false); };
 cntReq.onsuccess = function () {
 if (cntReq.result > 0) { fin(true); return; } // 新库已有数据，不覆盖
-var openOld = indexedDB.open('mochi-db');
-openOld.onerror = function () { fin(false); };
-openOld.onsuccess = function () {
-var odb = openOld.result;
+var openOld = function () {
+var od = indexedDB.open('mochi-db');
+od.onerror = function () { fin(false); };
+od.onsuccess = function () {
+var odb = od.result;
 try {
 if (!odb.objectStoreNames.contains('kv')) { fin(true); return; }
 var rk = odb.transaction('kv', 'readonly').objectStore('kv').getAllKeys();
@@ -14254,6 +14339,16 @@ rk.onerror = function () { fin(false); };
 rv.onerror = function () { fin(false); };
 } catch (e) { fin(false); }
 };
+};
+try {
+if (indexedDB.databases) {
+indexedDB.databases().then(function (list) {
+var has = (list || []).some(function (d) { return d && d.name === 'mochi-db'; });
+if (!has) { fin(true); return; }
+openOld();
+}).catch(function () { openOld(); });
+} else { openOld(); }
+} catch (e) { openOld(); }
 };
 } catch (e) { fin(false); }
 };
@@ -26344,7 +26439,25 @@ function updateFishDays() {
 const el = document.getElementById('fish-days');
 if (el) el.textContent = normalizeFishLog().length || 0;
 }
+function ensureDayCounted() {
+try {
+const t = fishToday();
+const list = normalizeFishLog();
+const started = list.length > 0 || !!store.get('checkin') || !!store.get('checkin-ta');
+if (!started) { updateFishDays(); return false; }
+if (list.indexOf(t) === -1) {
+list.push(t);
+list.sort();
+gStore.set('fish-log', JSON.stringify(list));
+updateFishDays();
+return true;
+}
+updateFishDays();
+} catch (e) {}
+return false;
+}
 window.logFish = logFish; // 供聊天页调用
+window.fishEnsureToday = ensureDayCounted; // 验收探针 + 聊天/后台恢复时补记当天
 function migrateFishLogGlobal(setMark) {
 try {
 const all = new Set();
@@ -26364,10 +26477,13 @@ migrateFishLogGlobal(false); // 模块加载时先合并 LS 已有的
 updateFishDays();
 try {
 function fishLogHeal() {
-try { migrateFishLogGlobal(false); normalizeFishLog(); updateFishDays(); } catch (e) {}
+try { migrateFishLogGlobal(false); normalizeFishLog(); ensureDayCounted(); updateFishDays(); } catch (e) {}
 }
 document.addEventListener('lovelucky-restore-done', fishLogHeal);
 document.addEventListener('lovelucky-wrj-heal', fishLogHeal);
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'visible') fishLogHeal();
+});
 } catch (e) {}
 (function () {
 const ck = store.get('checkin');
@@ -26381,6 +26497,7 @@ updateFishDays();
 }
 }
 })();
+setTimeout(function () { try { ensureDayCounted(); } catch (e) {} }, 1500);
 function renderQuoteOfDay() {
 const el = document.getElementById('love-quote');
 if (!el) return;
@@ -26760,10 +26877,12 @@ const t = fishToday();
 if (t !== lastDay) {
 lastDay = t;
 syncCheckinBtn();
+try { if (window.fishEnsureToday) window.fishEnsureToday(); else ensureDayCounted(); } catch (e) {}
 try { if (window.refreshHomeWidgets) window.refreshHomeWidgets(); } catch (e) {}
 }
 } catch (e) {}
 }, 60000);
+setTimeout(function () { try { ensureDayCounted(); } catch (e) {} }, 3000);
 })();
 function toast(msg) {
 let t = document.getElementById('cc-toast');
@@ -28437,6 +28556,9 @@ if (document.visibilityState === 'hidden') { __bgHiddenAt = Date.now(); return; 
 const gap = __bgHiddenAt ? (Date.now() - __bgHiddenAt) : 0;
 __bgHiddenAt = 0;
 if (gap > 8 * 60 * 1000) { try { taResumeLeaveWords(gap); } catch (e) {} }
+try {
+if (windowStale && chatVisible()) { renderWindow(false, true); scrollToBottom(); }
+} catch (e) {}
 setTimeout(function () { try { if (window.taOutboxFlush) window.taOutboxFlush(4); } catch (e) {} }, 1500);
 });
 } catch (e) {}
@@ -31223,6 +31345,10 @@ if (!chatVisible()) incChatUnread();
 showDeskMsg(rec);
 } else if (notable && rec.silent && !chatVisible()) {
 incChatUnread();
+}
+if (!chatVisible() || document.visibilityState === 'hidden') {
+windowStale = true;
+return null;
 }
 if (renderStart > 0 && msgs.length - renderStart > WINDOW_MAX &&
 (rec.side === 'out' || chatNearBottom())) {
@@ -57317,7 +57443,7 @@ isRunning: function () { return running; }
 </script>
 <script>(function () { try {
 (function () {
-const S = { state: 'idle', dir: null, startTs: 0, cid: null, tick: null, lastMsg: 0 };
+const S = { state: 'idle', mode: 'sleep', dir: null, startTs: 0, cid: null, tick: null, lastMsg: 0 };
 function el(id) { return document.getElementById(id); }
 function cid() { try { return window.__activeCid || 'default'; } catch (e) { return 'default'; } }
 function taName() { try { return window.chatPartnerName ? chatPartnerName() : 'TA'; } catch (e) { return 'TA'; } }
@@ -57344,20 +57470,21 @@ try { if (window.taSayRaw) window.taSayRaw(text, { special: 'poke', initiative: 
 }
 function userSay(text) { try { if (window.chatSendMsg) window.chatSendMsg(text); } catch (e) {} }
 function chatVisible() { try { return window.chatVisibleNow ? window.chatVisibleNow() : true; } catch (e) { return true; } }
-function loadData() {
+function loadData(key) {
 try {
 const s = window.activeStore ? window.activeStore() : null;
 if (!s || !s.get) return {};
-const d = JSON.parse(s.get('sleep-data') || 'null');
+const d = JSON.parse(s.get(key || 'sleep-data') || 'null');
 return (d && typeof d === 'object') ? d : {};
 } catch (e) { return {}; }
 }
-function saveData(d) {
+function saveData(d, key) {
 try {
 const s = window.activeStore ? window.activeStore() : null;
-if (s && s.set) s.set('sleep-data', JSON.stringify(d));
+if (s && s.set) s.set(key || 'sleep-data', JSON.stringify(d));
 } catch (e) {}
 }
+function showerKey() { return 'shower-data'; }
 function makeStars() {
 const box = el('sleep-stars');
 if (!box || box.children.length) return;
@@ -57373,14 +57500,20 @@ box.innerHTML = html.join('');
 }
 function showMask() {
 const m = el('sleep-mask');
-if (m) m.hidden = false;
+if (m) {
+m.hidden = false;
+m.classList.toggle('shower-mode', S.mode === 'shower');
+}
 makeStars();
 const un = el('sleep-av-me-name'); if (un) un.textContent = '我';
 const tn = el('sleep-av-ta-name'); if (tn) tn.textContent = taName();
 }
 function hideMask() {
 const m = el('sleep-mask');
-if (m) m.hidden = true;
+if (m) {
+m.hidden = true;
+m.classList.remove('shower-mode');
+}
 }
 function setBtns(ok, no, end) {
 const a = el('sleep-accept-btn'), b = el('sleep-decline-btn'), c = el('sleep-end-btn');
@@ -57403,13 +57536,15 @@ if (b) b.textContent = ta;
 }
 function startTimer() {
 stopTimer();
+const label = S.mode === 'shower' ? '已共浴 ' : '已陪伴 ';
 S.tick = setInterval(function () {
 const t = el('sleep-timer');
-if (t) t.textContent = '已陪伴 ' + fmtDur(Date.now() - S.startTs);
+if (t) t.textContent = label + fmtDur(Date.now() - S.startTs);
 }, 1000);
 }
 function stopTimer() { if (S.tick) { clearInterval(S.tick); S.tick = null; } }
 function beginCompanion(fromMe) {
+S.mode = 'sleep';
 S.state = 'companion';
 S.startTs = Date.now();
 setTitle('晚安，' + (fromMe ? 'TA 来陪你了' : '我们一起睡吧'));
@@ -57424,27 +57559,34 @@ function endSession(early) {
 stopTimer();
 const durMs = S.startTs ? (Date.now() - S.startTs) : 0;
 if (S.state === 'companion' && durMs > 0) {
-const d = loadData();
+const isShower = S.mode === 'shower';
+const key = isShower ? showerKey() : 'sleep-data';
+const d = loadData(key);
 d.count = (d.count || 0) + 1;
 d.totalMin = Math.round(((d.totalMin || 0) + durMs / 60000) * 10) / 10;
 d.lastDate = dateStr(new Date());
 d.lastDurSec = Math.round(durMs / 1000);
-saveData(d);
+saveData(d, key);
 const min = Math.max(1, Math.round(durMs / 60000));
-if (early) taSay('还没睡着吗？那我再陪你一会儿，闭上眼睛慢慢来。');
+if (isShower) {
+if (early) taSay(Math.random() < 0.5 ? '水还热着，再待一会儿？' : '这么快就出来了，头发还没擦干呢。');
+else taSay(min >= 30 ? '洗得真久，出来吧，我把毛巾烘热了。' : '洗好啦，过来，我帮你把头发擦干。', 900);
+} else if (early) taSay('还没睡着吗？那我再陪你一会儿，闭上眼睛慢慢来。');
 else taSay(min >= 60 ? '早安，这一觉睡得真好，谢谢你陪我。' : '醒了呀，才' + min + '分钟，再赖会儿床也可以。', 900);
 } else if (S.state === 'ta-inviting') {
-taSay('好吧，那你也早点休息，晚安。');
+taSay(S.mode === 'shower' ? '好吧，那我先洗，水给你留着，随时来。' : '好吧，那你也早点休息，晚安。');
 } else if (S.state === 'inviting') {
-taSay('嗯，那我在梦里等你，晚安。', 900);
+taSay(S.mode === 'shower' ? '嗯，那我先去放水，等你。' : '嗯，那我在梦里等你，晚安。', 900);
 }
 S.state = 'idle';
+S.mode = 'sleep';
 S.startTs = 0;
 hideMask();
 }
 function userInitiate() {
 const c = cid();
 if (S.state !== 'idle') { toast('已经在睡眠陪伴中啦'); return; }
+S.mode = 'sleep';
 if (window.LoveluckyPresence && window.LoveluckyPresence.isAvailable && !window.LoveluckyPresence.isAvailable(c)) {
 toast('TA 现在不在线，等 TA 上线再一起睡吧');
 return;
@@ -57484,6 +57626,7 @@ if (S.state !== 'idle') return;
 const c = cid();
 if (window.LoveluckyPresence && !window.LoveluckyPresence.isAvailable(c)) return;
 if (!chatVisible()) return;
+S.mode = 'sleep';
 S.state = 'ta-inviting';
 S.cid = c;
 showMask();
@@ -57524,6 +57667,100 @@ if (Math.random() * 100 >= 10) return;
 d.lastDate = dateStr(now);
 saveData(d);
 taInitiate();
+} catch (e) {}
+}
+function showerNightNow() {
+const h = new Date().getHours();
+return (h >= 20 || h < 2);
+}
+function showerUserInitiate() {
+if (S.state !== 'idle') { toast('已经在陪伴中啦'); return; }
+const c = cid();
+if (window.LoveluckyPresence && window.LoveluckyPresence.isAvailable && !window.LoveluckyPresence.isAvailable(c)) {
+toast('TA 现在不在线，等 TA 上线再一起洗吧');
+return;
+}
+if (!window.openModal) { doUserShowerInvite(); return; }
+const ctl = window.openModal('一起洗澡', '', function (v) {
+if (v == null) return;
+doUserShowerInvite();
+}, { placeholder: '说一句（可选），直接确定就好', lock: true });
+try { if (ctl && ctl.okText) ctl.okText('一起洗'); } catch (e) {}
+}
+function doUserShowerInvite() {
+const c = cid();
+try { if (window.hangupCall) window.hangupCall(); } catch (e) {}
+closeMorePanel();
+S.mode = 'shower';
+S.state = 'inviting';
+S.cid = c;
+userSay('想和你一起洗澡了，来吗？');
+showMask();
+setTitle('邀请 TA 一起洗澡');
+setStatus('水已经放好了，在等你');
+setFaces('🙂', '🫧');
+setBtns(false, true, true);
+setMsg('');
+setTimer(false);
+const name = taName();
+taSay(Math.random() < 0.5 ? '来啦，水温我试过了，刚好。' : '进来吧，我把毛巾给你搭好了。', 1800);
+setTimeout(function () {
+if (S.state !== 'inviting' || S.mode !== 'shower') return;
+if (cid() !== c) { endSession(true); return; }
+beginShowerCompanion(true);
+}, 2600);
+}
+function beginShowerCompanion(fromMe) {
+S.mode = 'shower';
+S.state = 'companion';
+S.startTs = Date.now();
+setTitle(fromMe ? '水汽起来了，TA 就在旁边' : '一起洗，别躲');
+setStatus('水声哗哗 · 镜子被雾气糊住了');
+setFaces('🚿', '🫧');
+setBtns(false, false, true);
+setMsg('');
+setTimer(true, '已共浴 00:00:00');
+startTimer();
+}
+function taShowerInitiate() {
+if (S.state !== 'idle') return;
+const c = cid();
+if (window.LoveluckyPresence && !window.LoveluckyPresence.isAvailable(c)) return;
+if (!chatVisible()) return;
+S.mode = 'shower';
+S.state = 'ta-inviting';
+S.cid = c;
+showMask();
+setTitle(taName() + ' 想和你一起洗澡');
+setStatus('水放好了，TA 在浴室门口等你');
+setFaces('🙂', '🫧');
+setBtns(true, true, false);
+setMsg('');
+setTimer(false);
+}
+function acceptTaShower() {
+if (S.state !== 'ta-inviting' || S.mode !== 'shower') return;
+userSay('好呀，我这就来，水别放太烫。');
+showMask();
+beginShowerCompanion(false);
+const name = taName();
+taSay(Math.random() < 0.5 ? '嗯，慢点，地上滑。' : '进来吧，我帮你把头发打湿。', 1600);
+}
+function declineTaShower() {
+if (S.state !== 'ta-inviting' || S.mode !== 'shower') return;
+S.state = 'idle';
+S.mode = 'sleep';
+hideMask();
+userSay('今天先不啦，你先洗吧。');
+taSay('行，水我给你留着，想洗了随时进来。', 1400);
+}
+function taShowerTry() {
+try {
+if (S.state !== 'idle') return;
+if (!showerNightNow()) return;
+const c = cid();
+if (window.LoveluckyPresence && !window.LoveluckyPresence.isAvailable(c)) return;
+if (Math.random() < Math.random()) taShowerInitiate();
 } catch (e) {}
 }
 const BAOBEI_ACK = [
@@ -57608,13 +57845,24 @@ if (mp) mp.hidden = true;
 function bind(id, fn) { const n = el(id); if (n) n.addEventListener('click', fn); }
 bind('more-sleep', userInitiate);
 bind('more-baobei', userBaobei);
+bind('more-shower', showerUserInitiate);
 (function () {
 const n = el('ti-baobei-now');
 if (n) n.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (x) {} taBaobeiNow(); });
 })();
-bind('sleep-accept-btn', acceptTa);
-bind('sleep-decline-btn', declineTa);
+bind('sleep-accept-btn', function () { if (S.mode === 'shower') acceptTaShower(); else acceptTa(); });
+bind('sleep-decline-btn', function () { if (S.mode === 'shower') declineTaShower(); else declineTa(); });
 bind('sleep-end-btn', function () { endSession(false); });
+(function showerLoop() {
+setTimeout(function () {
+try { taShowerTry(); } catch (e) {}
+showerLoop();
+}, (20 + Math.random() * 20) * 60000);
+})();
+window.__showerState = function () { return { state: S.state, mode: S.mode }; };
+window.__showerInvite = taShowerInitiate;
+window.__showerAccept = acceptTaShower;
+window.__showerUser = showerUserInitiate;
 function autoHangupCall() {
 try { if (window.hangupCall) window.hangupCall(); } catch (e) {}
 }
@@ -57915,6 +58163,7 @@ return el && !el.hidden;
 function openMailPage() {
 try { checkPendingReply(); } catch (e) {}
 render();
+try { renderCoreadBanner(); } catch (e) {}
 updateBadge();
 document.querySelectorAll('.page').forEach(p => p.hidden = true);
 const mp = document.getElementById('page-mail');
@@ -57990,31 +58239,69 @@ if (all.length) return all[Math.floor(Math.random() * all.length)];
 } catch (e) {}
 return NOTE_FALLBACK[Math.floor(Math.random() * NOTE_FALLBACK.length)];
 }
-function maybeTaAnnotate(id) {
-if (Math.random() > 0.55) return;
-const delay = 6000 + Math.random() * 26000;
-setTimeout(function () {
+function myTextOf(l) {
+if (!l) return [];
+const arr = [];
+if (l.type === 'sent' || l.fromMe) arr.push(String(l.content || ''));
+threadOf(l).forEach(function (r) { if (r && r.by === 'me') arr.push(String(r.content || '')); });
+return arr.filter(Boolean);
+}
+function annotateLetter(id, silent) {
 try {
 const list = load();
 const l = list.find(x => x.id === id);
-if (!l) return;
-const segs = quoteSegs(mailCleanDisplay(String(l.content || (l.myReply || {}).content || '')));
-if (!segs.length) return;
+if (!l) return 0;
+const texts = myTextOf(l);
+if (!texts.length) return 0;
 const have = notesOf(l).map(n => n.q);
-const cands = segs.filter(s => have.indexOf(s) < 0);
-if (!cands.length) return;
+const cands = [];
+texts.forEach(function (txt) {
+quoteSegs(mailCleanDisplay(txt)).forEach(function (s) {
+if (have.indexOf(s) < 0 && cands.indexOf(s) < 0) cands.push(s);
+});
+});
+if (!cands.length) return 0;
 const n = 1 + Math.floor(Math.random() * Math.min(3, cands.length));
-const pickIdx = [];
-while (pickIdx.length < n && cands.length) {
-pickIdx.push(cands.splice(Math.floor(Math.random() * cands.length), 1)[0]);
-}
-l.notes = notesOf(l).concat(pickIdx.map(q => ({ q: q, c: pickNoteCard(), tm: Date.now() })));
+const picked = [];
+while (picked.length < n && cands.length) picked.push(cands.splice(Math.floor(Math.random() * cands.length), 1)[0]);
+l.notes = notesOf(l).concat(picked.map(function (q) { return { q: q, c: pickNoteCard(), tm: Date.now() }; }));
 save(list);
 render();
 if (viewLetter && viewLetter.id === l.id) openLetter(l);
-toast(partnerName() + ' 在这封信上写了批注');
+if (!silent) toast(partnerName() + ' 在这封信上写了批注');
+return picked.length;
+} catch (e) { return 0; }
+}
+function maybeTaAnnotate(id) {
+const delay = 6000 + Math.random() * 26000;
+setTimeout(function () { annotateLetter(id); }, delay);
+}
+function annotateCandidates() {
+try {
+return load().filter(function (l) { return myTextOf(l).length > 0; });
+} catch (e) { return []; }
+}
+function annotateLoop() {
+setTimeout(function () {
+try {
+if (!document.hidden && window.__loveluckyDataReady) {
+if (Math.random() < Math.random()) {
+const arr = annotateCandidates();
+if (arr.length) {
+const l = arr[Math.floor(Math.random() * arr.length)];
+annotateLetter(l.id);
+}
+}
+}
 } catch (e) {}
-}, delay);
+annotateLoop();
+}, (8 + Math.random() * 12) * 60000);
+}
+let annotateStarted = false;
+function startAnnotateLoop() {
+if (annotateStarted) return;
+annotateStarted = true;
+annotateLoop();
 }
 function maybeTaLike(id, prob) {
 if (Math.random() * 100 >= (prob === undefined ? 45 : prob)) return;
@@ -58031,7 +58318,13 @@ render();
 toast(partnerName() + ' 给这封信点了赞');
 } catch (e) {}
 }
-window.__mail67 = { threadOf: threadOf, threadPush: threadPush, likesBarHtml: likesBarHtml, quoteSegs: quoteSegs, notesOf: notesOf, mergeLists: mergeLists, taLike: maybeTaLike, load: load, save: save };
+window.__mail67 = {
+threadOf: threadOf, threadPush: threadPush, likesBarHtml: likesBarHtml, quoteSegs: quoteSegs,
+notesOf: notesOf, mergeLists: mergeLists, taLike: maybeTaLike, load: load, save: save,
+annotate: annotateLetter, myTextOf: myTextOf, annotateNow: maybeTaAnnotate,
+coread: coreadLoad, coreadSave: coreadSave, coreadInvite: maybeCoreadInvite,
+coreadBanner: renderCoreadBanner, coreadOpen: openCoread, coreadPending: coreadPendingLetter
+};
 function letterPaper(title, content, date, author, fit, retractedCards, byTa, notes) {
 let body = renderBody(content, fit, retractedCards, byTa);
 const notesArr = Array.isArray(notes) ? notes.filter(n => n && n.q && n.c) : [];
@@ -58119,7 +58412,7 @@ let mineN = 0, taN = 0;
 th.forEach(function (r) {
 if (r.by === 'me') {
 mineN++;
-let p = letterPaper((th.length > 1 ? '我的回信 ' + mineN : '我的回信'), r.content, fmtDT(r.tm), myName, false, r.retractedCards, !!r.retractByTa, l.type === 'sent' ? null : notesOf(l));
+let p = letterPaper((th.length > 1 ? '我的回信 ' + mineN : '我的回信'), r.content, fmtDT(r.tm), myName, false, r.retractedCards, !!r.retractByTa, notesOf(l));
 p = p.replace('class="mail-paper"', 'class="mail-paper mail-paper-mine" data-role="reply"');
 html += p;
 } else {
@@ -58398,7 +58691,125 @@ const l = list.find(x => x.id === it.dataset.id);
 if (l) openLetter(l);
 }));
 }
+renderCoreadBanner();
 }
+const COREAD_KEY = 'mail-coread';
+function coreadLoad() {
+try {
+const v = JSON.parse(store.get(COREAD_KEY) || 'null');
+if (v && typeof v === 'object') return { pending: v.pending || null, done: Array.isArray(v.done) ? v.done : [] };
+} catch (e) {}
+return { pending: null, done: [] };
+}
+function coreadSave(st) { try { store.set(COREAD_KEY, JSON.stringify(st)); } catch (e) {} }
+function coreadPendingLetter() {
+const st = coreadLoad();
+if (!st.pending || !st.pending.id) return null;
+try { return load().find(function (x) { return x.id === st.pending.id; }) || null; } catch (e) { return null; }
+}
+function renderCoreadBanner() {
+const slot = document.getElementById('mail-coread-slot');
+if (!slot) return;
+const l = coreadPendingLetter();
+if (!l) { slot.innerHTML = ''; return; }
+const name = partnerName();
+slot.innerHTML = '<div class="mail-coread-card glass">' +
+'<div class="mail-coread-t">' + escHtml(name) + ' 想和你一起读这封信</div>' +
+'<div class="mail-coread-s">「' + escHtml(l.tt || '一封信') + '」· ' + shortDesc(l.content || '', true) + '</div>' +
+'<div class="mail-coread-btns">' +
+'<button class="cc-tool" id="mail-coread-go">一起读</button>' +
+'<button class="cc-tool" id="mail-coread-later">改天</button>' +
+'</div></div>';
+const go = document.getElementById('mail-coread-go');
+if (go) go.addEventListener('click', function () { openCoread(l.id); });
+const later = document.getElementById('mail-coread-later');
+if (later) later.addEventListener('click', function () {
+const st = coreadLoad(); st.pending = null; coreadSave(st);
+renderCoreadBanner();
+toast('那就改天再一起读');
+});
+}
+function openCoread(lid) {
+let l = null;
+try { l = load().find(function (x) { return x.id === lid; }) || null; } catch (e) {}
+if (!l) { renderCoreadBanner(); return; }
+const st = coreadLoad();
+st.pending = null;
+st.done = (st.done || []).concat([{ id: lid, ts: Date.now() }]).slice(-60);
+coreadSave(st);
+renderCoreadBanner();
+const name = partnerName();
+const myName = store.get('lbl-user') || '我';
+let html = '<div class="mail-coread-head">和 ' + escHtml(name) + ' 一起读</div>' +
+letterPaper(l.tt || '一封信', l.content, fmtDT(l.tm), (l.type === 'sent' || l.fromMe) ? myName : name,
+l.type !== 'sent', null, false, notesOf(l)) +
+'<div class="mail-coread-tip">' + escHtml(name) + ' 就在旁边，和你一起看这一封。</div>';
+let opened = false;
+try {
+if (window.openTCPanel) {
+window.openTCPanel('一起读', html);
+const mk = document.getElementById('tc-mask');
+opened = !!(mk && !mk.hidden);
+const tcb = document.getElementById('tc-body');
+if (opened && tcb && !tcb.querySelector('.mail-paper')) tcb.innerHTML = html;
+}
+} catch (e) {}
+if (!opened && window.openModal) {
+const stripImg = function (s) { return String(s == null ? '' : s).replace(/(?:sticker|image:)?data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '［图片］'); };
+window.openModal('一起读', '', function () {}, { noInput: true, staticText: '【' + (l.tt || '一封信') + '】\n' + stripImg(l.content || '') + '\n\n—— ' + name + ' 就在旁边和你一起看' });
+}
+bindLetterImgClicks(document.getElementById('tc-body'));
+setTimeout(function () {
+try {
+const segs = quoteSegs(mailCleanDisplay(String(l.content || '')));
+const q = segs.length ? segs[Math.floor(Math.random() * segs.length)] : '';
+if (window.chatAddIn) {
+window.chatAddIn('刚才和你一起读《' + (l.tt || '那封信') + '》' + (q ? '，我停在「' + q + '」这句上。' : '，我看得很慢。'));
+}
+} catch (e) {}
+}, 4000 + Math.random() * 8000);
+}
+function maybeCoreadInvite() {
+try {
+if (document.hidden || !window.__loveluckyDataReady) return;
+const st = coreadLoad();
+if (st.pending) return;                       // 已有一封在等回应：不叠加
+const list = load().filter(function (x) { return String(x.content || '').trim(); });
+if (!list.length) return;
+const l = list[Math.floor(Math.random() * list.length)];
+st.pending = { id: l.id, ts: Date.now() };
+coreadSave(st);
+renderCoreadBanner();
+const name = partnerName();
+if (window.chatAddSystem) {
+window.chatAddSystem(name + ' 想和你一起读《' + (l.tt || '一封信') + '》', { mailNotice: true });
+} else {
+toast(name + ' 想和你一起读《' + (l.tt || '一封信') + '》');
+}
+toast(name + ' 邀请你一起读一封信');
+} catch (e) {}
+}
+function coreadLoop() {
+setTimeout(function () {
+try {
+if (Math.random() < Math.random()) maybeCoreadInvite();
+} catch (e) {}
+coreadLoop();
+}, (10 + Math.random() * 15) * 60000);
+}
+function bootCoread() {
+if (!window.__loveluckyDataReady) { setTimeout(bootCoread, 3000); return; }
+try { renderCoreadBanner(); } catch (e) {}
+try { startAnnotateLoop(); } catch (e) {}
+if (bootCoread._started) return;
+bootCoread._started = true;
+setTimeout(function () {
+try { if (Math.random() < Math.random()) maybeCoreadInvite(); } catch (e) {}
+coreadLoop();
+}, 120000 + Math.random() * 360000);
+}
+document.addEventListener('lovelucky-restore-done', bootCoread);
+setTimeout(bootCoread, 4000);
 function sendLetter() {
 const input = document.getElementById('mail-input');
 const content = input ? readMailVal(input).trim() : '';
@@ -59339,7 +59750,8 @@ const s = window.activeStore();
 return { role: 'me', owner: window.__activeCid || 'default', authorName: s.get('feed-user-name') || s.get('lbl-user') || '我', authorAv: s.get('feed-user-avatar') || s.get('avatar-user') || '' };
 }
 function taAuthorOf(p) {
-return { role: 'ta', owner: p.owner || 'default', authorName: p.taName || taFeedNameFor(p.owner || 'default'), authorAv: p.taAv || taAvFor(p.owner || 'default') };
+const o = p.owner || 'default';
+return { role: 'ta', owner: o, authorName: taFeedNameFor(o), authorAv: p.taAv || taAvFor(o) };
 }
 function taAuthorOfCid(cid) {
 const o = cid || 'default';
@@ -59363,6 +59775,33 @@ return st.get('feed-user-name') || st.get('lbl-user') || '我';
 } catch (e) { return '我'; }
 }
 function feedUserName() { return window.activeStore().get('feed-user-name') || store.get('feed-user-name') || myName(); }
+function normTaNameFor(raw, owner) {
+try {
+const o = owner || 'default';
+const feed = taFeedNameFor(o);
+const r = String(raw == null ? '' : raw).trim();
+if (!r) return feed;
+if (!feed || r === feed) return r;
+let chat = '';
+try {
+const s = window.storeFor(o);
+chat = s.get('lbl-partner') || (o === 'default' ? (store.get('lbl-partner') || '') : '');
+} catch (e) {}
+let reg = '';
+try { const c = (window.getContacts ? window.getContacts() : []).find(x => x && x.id === o); reg = (c && c.name) || ''; } catch (e) {}
+if (r === 'TA' || (chat && r === chat) || (reg && r === reg)) return feed;
+return r;
+} catch (e) { return raw; }
+}
+function normLikesFor(p) {
+const arr = Array.isArray(p && p.likes) ? p.likes : [];
+const out = [];
+for (let i = 0; i < arr.length; i++) {
+const v = normTaNameFor(arr[i], (p && p.owner) || 'default');
+if (v && out.indexOf(v) < 0) out.push(v);
+}
+return out;
+}
 function feedUserAv() {
 const s = window.activeStore();
 let v = s.get('feed-user-avatar') || store.get('feed-user-avatar') || myAv();
@@ -59762,19 +60201,29 @@ return '<span class="feed-sticker"' + del + ' style="left:' + Number(s.x || 0) +
 function commentsHtmlFor(p, name) {
 if (!p.comments || !p.comments.length) return '';
 return '<div class="feed-comments">' + p.comments.map((c, ci) => {
-const cNameRaw = c.authorName || ((c.role || c.by) === 'me' ? feedUserName() : (name || taFeedName()));
+const cIsMe = (c.role || c.by) === 'me';
+const cOwner = c.owner || p.owner || 'default';
+const cNameRaw = cIsMe
+? (c.authorName || feedUserName())
+: normTaNameFor(c.authorName || name || taFeedNameFor(cOwner), cOwner);
 const cName = esc(cNameRaw);
 const cBody = inlineBody(c.content, (c.role || c.by) === 'me' ? '' : p.owner);
 let repliesHtml = '';
 if (c.replies && c.replies.length) {
 const speakers = [cNameRaw];
 repliesHtml = '<div class="feed-replies">' + c.replies.map((r, ri) => {
-const rNameRaw = r.authorName || ((r.role || r.by) === 'me' ? feedUserName() : (name || taFeedName()));
+const rIsMe = (r.role || r.by) === 'me';
+const rOwner = r.owner || p.owner || 'default';
+const rNameRaw = rIsMe
+? (r.authorName || feedUserName())
+: normTaNameFor(r.authorName || name || taFeedNameFor(rOwner), rOwner);
 let toRaw = (typeof r.to === 'string' && r.to) ? r.to : '';
+if (toRaw) toRaw = normTaNameFor(toRaw, rOwner);
 if (!toRaw) {
 for (let i = speakers.length - 1; i >= 0; i--) { if (speakers[i] !== rNameRaw) { toRaw = speakers[i]; break; } }
 if (!toRaw) toRaw = cNameRaw !== rNameRaw ? cNameRaw : feedUserName();
 }
+if (toRaw === rNameRaw) toRaw = rIsMe ? (cNameRaw !== rNameRaw ? cNameRaw : taFeedNameFor(rOwner)) : feedUserName();
 speakers.push(rNameRaw);
 const rBody = inlineBody(r.content, (r.role || r.by) === 'me' ? '' : p.owner);
 return '<div class="feed-reply" data-ci="' + ci + '" data-ri="' + ri + '"><b>' + esc(rNameRaw) + '</b><span class="fd-r-sep">回复</span><b>' + esc(toRaw) + '</b>：' + rBody + '</div>';
@@ -59860,11 +60309,12 @@ return !!set[p.ts || 0];
 }
 function postCardHtml(p, name) {
 const isMine = (p.role || p.by) === 'me';
-const author = p.authorName || (isMine ? feedUserNameFor(p.owner || 'default') : taFeedNameFor(p.owner || 'default'));
+const authorRaw = p.authorName || (isMine ? feedUserNameFor(p.owner || 'default') : taFeedNameFor(p.owner || 'default'));
+const author = isMine ? authorRaw : normTaNameFor(authorRaw, p.owner || 'default');
 const av = p.authorAv || (isMine ? feedUserAvFor(p.owner || 'default') : taAvFor(p.owner || 'default'));
 const avWrap = '<div class="feed-head-av" data-owner="' + esc(p.owner || '') + '" title="查看' + esc(author) + '的全部朋友圈">' + avHtml(av) + '</div>';
 const likes = p.likes && p.likes.length
-? '<div class="feed-likes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;vertical-align:-2px;margin-right:5px"><path d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0112 6.4a5.3 5.3 0 019.3 5.6c-1.8 4.3-9.3 9-9.3 9z"/></svg>' + esc(p.likes.join('、')) + ' 觉得很赞</div>'
+? '<div class="feed-likes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;vertical-align:-2px;margin-right:5px"><path d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0112 6.4a5.3 5.3 0 019.3 5.6c-1.8 4.3-9.3 9-9.3 9z"/></svg>' + esc(normLikesFor(p).join('、')) + ' 觉得很赞</div>'
 : '';
 const liked = p.likes && p.likes.some(l => l === feedUserName());
 const faved = favFeedHas(p);
@@ -60161,7 +60611,7 @@ p2.stickers = Array.isArray(p2.stickers) ? p2.stickers : [];
 if (p2.stickers.length >= 99) return;
 const taSt = feedTaPickSticker();
 const pos2 = feedRandStickerPos();
-const nm = p2.taName || taFeedNameFor(cid);
+const nm = taFeedNameFor(cid);
 p2.stickers.push({ src: taSt.src || '', emoji: taSt.emoji || '', x: pos2.x, y: pos2.y, ts: Date.now(), role: 'ta', owner: cid, authorName: nm });
 save(l2);
 refreshPostCard(pid);
@@ -60275,10 +60725,11 @@ const list2 = load();
 const p2 = list2.find(x => x.id === p.id);
 if (!p2) return;
 p2.likes = p2.likes || [];
-if (p2.likes.indexOf(p2.taName || taFeedNameFor(p2.owner || 'default')) < 0) p2.likes.push(p2.taName || taFeedNameFor(p2.owner || 'default'));
+const tNm = taFeedNameFor(p2.owner || 'default');
+if (p2.likes.indexOf(tNm) < 0) p2.likes.push(tNm);
 save(list2);
 refreshPostCard(p.id, p2);
-addNotice('like', p2.id, (p2.taName || taFeedNameFor(p2.owner || 'default')) + ' 赞了你的动态', p2.owner || 'default');
+addNotice('like', p2.id, taFeedNameFor(p2.owner || 'default') + ' 赞了你的动态', p2.owner || 'default');
 }, (cfg.likeSpeedMin + Math.random() * Math.max(1, cfg.likeSpeedMax - cfg.likeSpeedMin)) * 1000);
 }
 }));
@@ -60685,7 +61136,7 @@ const taText = pickReplyContent(cfg, p2.owner || 'default');
 p2.comments.push(stampAuthor({ content: taText, ts: Date.now(), replies: [] }, taAuthorOf(p2)));
 save(list2);
 refreshPostCard(pid);
-const taName2 = p2.taName || taFeedNameFor(p2.owner || 'default');
+const taName2 = taFeedNameFor(p2.owner || 'default');
 const loc = { ci: p2.comments.length - 1 };
 if ((p2.role || p2.by) === 'me') addNotice('comment', p2.id, taName2 + ' 评论了你的动态：' + noticeTextClean(taText), p2.owner || 'default', loc);
 else addNotice('comment', p2.id, taName2 + ' 回复了你的评论：' + noticeTextClean(taText), p2.owner || 'default', loc);
@@ -60945,7 +61396,7 @@ const list = load();
 const id = 'f_' + Date.now();
 const me = activeMe();
 const cs = window.activeStore();
-const taName = cs.get('lbl-partner') || 'TA';
+const taName = taFeedNameFor(me.owner || 'default');
 const taAv = cs.get('avatar-partner') || '';
 const post = { id: id, role: 'me', owner: me.owner, authorName: me.authorName, authorAv: '', taName: taName, taAv: '', content: content, imgs: pickedImgs.slice(), ts: Date.now(), likes: [], comments: [] };
 list.unshift(post);
@@ -61034,7 +61485,7 @@ const list = load();
 const id = 'f_' + Date.now();
 const me = activeMe();
 const cs = window.activeStore();
-const taName = cs.get('lbl-partner') || 'TA';
+const taName = taFeedNameFor(me.owner || 'default');
 const post = { id: id, role: 'me', owner: me.owner, authorName: me.authorName, authorAv: '', taName: taName, taAv: '', content: content, imgs: (imgs || []).slice(), ts: Date.now(), likes: [], comments: [] };
 list.unshift(post);
 save(list);
@@ -61114,7 +61565,7 @@ cs.set('feed-next', String(cfg.minInterval + Math.random() * Math.max(1, cfg.max
 return;
 }
 const g = genPostContent(cfg, cid);
-const taName = cs.get('lbl-partner') || 'TA';
+const taName = taFeedNameFor(cid || 'default');
 const taAv = cs.get('avatar-partner') || '';
 const list = load();
 const post = { id: 'f_' + Date.now() + '_' + cid, role: 'ta', owner: cid, authorName: taName, authorAv: '', taName: taName, taAv: '', content: g.content, imgs: g.imgs, ts: Date.now(), likes: [], comments: [] };
@@ -61715,7 +62166,17 @@ imFile.value = '';
 (function () {
 const store = window.activeStore();
 const LIB = {
-dir: ['在你左边', '在你右边', '在你身后', '在你前面', '离你两步', '抬头就能看到', '在你看不到的地方偷看你'],
+dir: [
+'在你左边', '在你右边', '在你身后', '在你前面', '在你左前方', '在你右前方',
+'在你左后方', '在你右后方', '就在你抬头的位置', '在你头顶上方', '在你脚边',
+'贴在你背后', '站在你左手边', '站在你右手边', '从你右侧绕过来', '从你左边靠近',
+'在你前面半步远', '在你身后半步远', '在你左手边站定', '在你右手边站定',
+'绕到你身后', '绕到你身前', '在你侧面偏后一点', '在你侧面偏前一点',
+'在你视线边缘', '在你视野正中央', '在你肩侧', '在你耳侧', '在你膝边',
+'在你手机屏幕的另一侧', '在你转身就能碰到的地方', '在你够不到的那一头',
+'在你上方低头看你', '从后面把你圈住', '在你身后不远的位置',
+'离你两步', '抬头就能看到', '在你看不到的地方偷看你', '在你附近没走开'
+],
 dist: ['再近一点', '再远一点', '就停这儿', '马上到你身边', '一直在原地等你'],
 state: ['跟在你后面', '陪你走着', '停下来等你', '绕着你转圈', '在你身边'],
 sense: ['在你看不到的地方', '隔着世界在你身边', '感觉到了吗', '能摸到我吗', '一直没走远', '隐约在你身旁'],
@@ -61723,7 +62184,15 @@ egg: ['在你心里'],
 direct: ['正前方', '右前方', '右侧', '右后方', '后方', '左后方', '左侧', '左前方', '身边', '无法判断'],
 rangef: ['很近', '近', '稍远', '很远', '无法判断'],
 power: ['明显', '微弱', '若有若无', '消失'],
-touch: ['好像碰到了你的手', '有什么轻轻碰了一下你的肩', '耳边好像有气息拂过', '衣角被轻轻拉了一下']
+touch: [
+'好像碰到了你的手', '有什么轻轻碰了一下你的肩', '耳边好像有气息拂过', '衣角被轻轻拉了一下',
+'指尖擦过你的手背', '手掌贴上你的后颈', '从背后抱住你', '把下巴搁在你肩上',
+'手指穿过你的头发', '捏了捏你的指尖', '掌心覆在你手背上', '手臂环过你的腰',
+'肩膀轻轻撞了你一下', '额头抵着你的额头', '鼻尖蹭过你的脸颊', '吻落在你的发顶',
+'拇指摩挲你的手腕', '牵住你的手不松开', '把你往怀里带了带', '替你拢了拢头发',
+'拍了拍你的后背', '手搭在你肩上', '轻轻拽住你的袖子', '在你手心里写了个字',
+'手指勾住你的小指', '把你圈在手臂里', '手心贴着手心', '轻轻按住你的肩让你别动'
+]
 };
 const LABEL = { dir: '方位', dist: '距离', state: '状态', sense: '感知', egg: '彩蛋', custom: '自定义', combo: '组合', direct: '方向', rangef: '距离感', power: '感知强度', touch: '触碰' };
 const CATS = ['dir', 'dist', 'state', 'sense', 'egg', 'direct', 'rangef', 'power', 'touch'];
@@ -61776,7 +62245,8 @@ CATS.forEach(c => { out[c] = sysCards(c); });
 return out;
 }
 function allEnabled() {
-return [].concat(sysCards('dir'), sysCards('dist'), sysCards('state'), sysCards('sense'), customCards());
+return [].concat(sysCards('dir'), sysCards('dist'), sysCards('state'), sysCards('sense'),
+sysCards('touch'), customCards());
 }
 function typeOf(text) {
 if (LIB.dir.indexOf(text) >= 0) return 'dir';
@@ -86092,6 +86562,147 @@ function pageVisible() {
 const page = document.getElementById('page-cjian');
 return !!(page && !page.hidden);
 }
+const KB_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const KB_PAIRS = [
+{ k: ['想', '念', 'miss'], p: [
+['YES. I MISSED YOU ALL DAY.', '想。一整天都在想你。'],
+['OF COURSE I DO. EVERY MINUTE.', '当然想，每一分钟都在想。']
+] },
+{ k: ['爱', '喜欢', 'love'], p: [
+['I LOVE YOU. MORE THAN I CAN TYPE.', '爱你，比我能敲出来的多得多。'],
+['YOU ARE MY WHOLE DAY.', '你是我的一整天。']
+] },
+{ k: ['吃', '饭', '饿', 'food'], p: [
+['EAT FIRST. I WILL WAIT.', '先吃饭，我等你。'],
+['DID YOU EAT? TELL ME HONESTLY.', '吃了吗？老实告诉我。']
+] },
+{ k: ['累', '忙', 'tired', 'work'], p: [
+['STOP FOR A MINUTE. BREATHE.', '停一分钟，先喘口气。'],
+['YOU WORK TOO HARD. COME HERE.', '你太拼了，过来。']
+] },
+{ k: ['睡', '晚安', '困', 'sleep'], p: [
+['SLEEP EARLY TONIGHT. I MEAN IT.', '今晚早点睡，我说真的。'],
+['I WILL STAY UNTIL YOU FALL ASLEEP.', '我陪你到你睡着。']
+] },
+{ k: ['生气', '哄', '难过', 'angry', 'sad'], p: [
+['COME HERE. I AM NOT GOING ANYWHERE.', '过来，我哪儿也不去。'],
+['TELL ME SLOWLY. I AM LISTENING.', '慢慢说，我在听。']
+] },
+{ k: ['在哪', 'where', '回来'], p: [
+['I AM RIGHT HERE. LOOK UP.', '我就在这儿，抬头。'],
+['ON MY WAY HOME TO YOU.', '在回家的路上，回你身边。']
+] },
+{ k: ['洗', '澡', 'shower'], p: [
+['WATER IS READY. COME IN.', '水放好了，进来吧。'],
+['DO NOT SLIP. I WILL WAIT OUTSIDE.', '别滑倒，我在门外等你。']
+] },
+{ k: ['占卜', '塔罗', 'tarot', '牌'], p: [
+['ONE CARD. THEN I TELL YOU ALL.', '抽一张，然后我全告诉你。'],
+['THE CARDS ALREADY SAID YOUR NAME.', '牌面已经出现你的名字了。']
+] },
+{ k: ['今天', '怎么样', 'how', 'day'], p: [
+['TODAY WAS FINE. YOU MADE IT BETTER.', '今天还行，你让它更好了。']
+] }
+];
+const KB_FALLBACK = [
+['I HEARD YOU. STAY A LITTLE LONGER.', '我听见了，再待一会儿。'],
+['ASK ME AGAIN. I LIKE YOUR VOICE.', '再问一次，我喜欢你的声音。'],
+['WHATEVER IT IS, WE FACE IT TOGETHER.', '不管是什么，我们一起面对。'],
+['YOU DO NOT HAVE TO EXPLAIN. I KNOW.', '你不用解释，我懂。'],
+['COME CLOSER. LET ME ANSWER SLOWLY.', '靠近一点，我慢慢答你。']
+];
+let kbToken = 0;
+function kbEl(id) { return document.getElementById(id); }
+function kbName() {
+try {
+const n = contactName(curCid());
+if (n) return n;
+} catch (e) {}
+try { if (window.chatPartnerName) return window.chatPartnerName(); } catch (e) {}
+return 'TA';
+}
+function kbPickAnswer(q) {
+const s = String(q || '').toLowerCase();
+const hit = KB_PAIRS.filter(function (g) {
+return g.k.some(function (w) { return s.indexOf(String(w).toLowerCase()) >= 0; });
+});
+const pool = hit.length ? hit[Math.floor(Math.random() * hit.length)].p : KB_FALLBACK;
+return pool[Math.floor(Math.random() * pool.length)];
+}
+function kbRenderKeys() {
+const box = kbEl('cj-kb-keys');
+if (!box || box.dataset.ready === '1') return;
+let html = '';
+KB_ROWS.forEach(function (row) {
+html += '<div class="cj-kb-row">';
+row.split('').forEach(function (ch) {
+html += '<span class="cj-kb-key" data-k="' + ch + '">' + ch + '</span>';
+});
+html += '</div>';
+});
+html += '<div class="cj-kb-row"><span class="cj-kb-key wide" data-k=" ">space</span></div>';
+box.innerHTML = html;
+box.dataset.ready = '1';
+}
+function kbType(en, zh, token) {
+const live = kbEl('cj-kb-live'), txt = kbEl('cj-kb-text'), zhBox = kbEl('cj-kb-zh');
+if (live) live.textContent = '正在替你敲键盘…';
+if (txt) txt.textContent = '';
+if (zhBox) { zhBox.hidden = true; zhBox.textContent = ''; }
+const chars = en.split('');
+let i = 0;
+function step() {
+if (token !== kbToken) return;
+if (i >= chars.length) {
+const t2 = kbEl('cj-kb-text');
+if (t2) t2.classList.add('done');
+if (live) live.textContent = '敲完了';
+if (zhBox) { zhBox.textContent = '翻译：' + zh; zhBox.hidden = false; }
+return;
+}
+const ch = chars[i++];
+if (txt) txt.textContent += ch;
+if (ch !== ' ') {
+const key = document.querySelector('#cj-kb-keys .cj-kb-key[data-k="' + (ch === '"' ? '\\"' : ch) + '"]');
+if (key) {
+key.classList.add('hit');
+setTimeout(function () { key.classList.remove('hit'); }, 110);
+}
+}
+setTimeout(step, 45 + Math.random() * 50);
+}
+step();
+}
+function kbAsk() {
+const inp = kbEl('cj-kb-q'), scr = kbEl('cj-kb-screen');
+const q = inp ? String(inp.value || '').trim() : '';
+if (!q) { toast('先写一句想问的吧'); if (inp) inp.focus(); return; }
+kbRenderKeys();
+kbToken++;
+const token = kbToken;
+const pair = kbPickAnswer(q);
+if (scr) scr.hidden = false;
+const who = kbEl('cj-kb-who');
+if (who) who.textContent = kbName();
+const t = kbEl('cj-kb-text');
+if (t) t.classList.remove('done');
+kbType(pair[0], pair[1], token);
+}
+function kbInit() {
+kbRenderKeys();
+const btn = kbEl('cj-kb-ask'), inp = kbEl('cj-kb-q');
+if (btn && btn.dataset.bound !== '1') {
+btn.dataset.bound = '1';
+btn.addEventListener('click', function (e) { e.stopPropagation(); kbAsk(); });
+}
+if (inp && inp.dataset.bound !== '1') {
+inp.dataset.bound = '1';
+inp.addEventListener('keydown', function (e) {
+if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); kbAsk(); }
+});
+inp.addEventListener('click', function (e) { e.stopPropagation(); });
+}
+}
 function boot() {
 migrateSplit();
 rehomeMisfiled();
@@ -86199,6 +86810,8 @@ if (addBtn) addBtn.addEventListener('click', function (e) {
 e.stopPropagation();
 window.cjianManage();
 });
+try { kbInit(); } catch (e) {}
+window.__cjkb = { ask: kbAsk, pick: kbPickAnswer, keys: kbRenderKeys, state: function () { return kbToken; } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
@@ -89036,4 +89649,4 @@ lastHeal: his
 <!-- __LOVELUCKY_EOF__ -->
 </body>
 </html>
-<!-- __LOVELUCKY_EOF__ mxtddsjj -->
+<!-- __LOVELUCKY_EOF__ my4p0khw -->
